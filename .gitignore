@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode user state and build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+
+# Local secrets (the app reads server address and token from Settings / Keychain)
+.env
+
+# Cloudflare Worker local files
+cloudflare-worker/node_modules/
+cloudflare-worker/.wrangler/
+cloudflare-worker/.dev.vars
+
+# Local AI-assistant tooling, not part of the project
+skills/
+.claude/

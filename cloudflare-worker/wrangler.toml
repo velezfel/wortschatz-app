@@ -1,0 +1,38 @@
+# Example Wrangler configuration. Replace every <...> placeholder with your own values.
+name = "wortschatz-progress"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Optional: only needed if your Cloudflare user has several accounts.
+# account_id = "<YOUR_ACCOUNT_ID>"
+
+# D1 database. `npx wrangler d1 create wortschatz-progress` prints the database_id.
+[[d1_databases]]
+binding = "DB"
+database_name = "wortschatz-progress"
+database_id = "<YOUR_DATABASE_ID>"
+
+# Rate limiter per device key (~30 requests/min).
+# namespace_id: any positive integer, unique within your account.
+[[ratelimits]]
+name = "RL"
+namespace_id = "<YOUR_NAMESPACE_ID_1>"   # e.g. "1001"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Rate limiter per IP address (~120 requests/min).
+[[ratelimits]]
+name = "RL_IP"
+namespace_id = "<YOUR_NAMESPACE_ID_2>"   # e.g. "1002"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+# The APP_TOKEN secret does NOT go here. Create it with:
+#   npx wrangler secret put APP_TOKEN
+
+# Optional: custom domain (the zone must be in your Cloudflare account).
+# routes = [
+#   { pattern = "wortschatz.<YOUR_DOMAIN>", custom_domain = true }
+# ]

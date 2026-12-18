@@ -1,0 +1,2 @@
+# Copy this file to .dev.vars for `npx wrangler dev` (never commit .dev.vars).
+APP_TOKEN=<YOUR_LOCAL_TEST_TOKEN>
