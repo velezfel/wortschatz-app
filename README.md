@@ -190,6 +190,21 @@ unknown columns are ignored and missing ones are left empty.
 
 A word is identified by `lemma + article`, so homonyms such as *der See* / *die See* are separate cards.
 
+### Translations in another language
+
+The bundled list comes with **Spanish** translations only. To get translations in another language (English,
+French, Portuguese…), you need to edit the CSV yourself; the app has no other language built in.
+
+1. Open `Wortschatz/Resources/words_clean.csv` in a spreadsheet app or text editor (keep it UTF-8, comma-separated).
+2. Replace the contents of the `translation_es` column with the translation of each word, and `example_es` with
+   the translation of the example sentence, in your language. **Keep the column names as they are**: the app reads
+   these two columns by name, whatever language they contain. The label in the app is just *Übersetzung*.
+3. Leave every other column unchanged, especially `lemma` and `article`, which identify each word and its progress.
+4. Build and run the app again. The new list is imported automatically and your progress is kept.
+
+Empty cells are fine: words without a translation simply don't show the *Übersetzung* button. Machine translation is
+a reasonable starting point, but check the results, since many words have several meanings.
+
 ---
 
 ## Optional cloud backup
