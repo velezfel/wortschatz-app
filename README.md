@@ -232,8 +232,11 @@ Cloudflare account (Workers + D1, free tier is enough).
   licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **Topics, parts of speech and Spanish translations:** compiled for this project with automated tools and manual review.
 
-The MIT license below applies to the **source code** only. The word list and its derived data remain subject to the
-terms of their original sources. This is a non-commercial, educational project; if you are a rights holder and want
+The MIT license below applies to the **source code** only. Because the IPA and stress data come from Wiktionary,
+the word list (`words_clean.csv`) is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+as far as this project holds rights to it: you may reuse and adapt it, as long as you credit the sources above and
+share your changes under the same license. Content taken from the Goethe-Institut word lists remains subject to the
+Goethe-Institut's own terms. This is a non-commercial, educational project; if you are a rights holder and want
 something removed, please open an issue.
 
 ---
