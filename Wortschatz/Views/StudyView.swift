@@ -209,6 +209,9 @@ struct StudyView: View {
 
             if let nounResult {
                 resultBanner(result: nounResult, usedTranslation: usedTranslationHint)
+                if !nounResult.articleCorrect, let rule = GenusRuleService.rule(for: word) {
+                    GenusRuleCard(rule: rule, word: word)
+                }
             }
         }
     }

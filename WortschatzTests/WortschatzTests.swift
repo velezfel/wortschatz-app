@@ -425,3 +425,28 @@ struct PluralHintAndDailyTrainingTests {
         #expect(PracticeLog(defaults: defaults).trainingDone(on: .now))
     }
 }
+
+@MainActor
+struct GenusRuleTests {
+    private func rule(_ lemma: String, plural: String = "") -> String? {
+        GenusRuleService.rule(forLemma: lemma, plural: plural)?.id
+    }
+
+    @Test func rulesLoadFromBundle() {
+        #expect(GenusRuleService.rules.count == 27)
+    }
+
+    @Test func suffixRules() {
+        #expect(rule("Rechnung") == "ung")
+        #expect(rule("Hündchen") == "chen")
+        #expect(rule("Student") == "ent")
+        #expect(rule("Zimmer") == "er")
+    }
+
+    @Test func excludedAndFalsePositives() {
+        #expect(rule("Kuchen") == nil)
+        #expect(rule("Dokument") == "ment")
+        #expect(rule("Lehrerin", plural: "Lehrerinnen") == "in")
+        #expect(rule("Wein", plural: "Weine") == nil)
+    }
+}
