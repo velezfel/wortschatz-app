@@ -1,6 +1,9 @@
 import SwiftData
 import SwiftUI
 
+/// Navigation value for the gender rules screen.
+struct GenusRulesRoute: Hashable {}
+
 struct HomeView: View {
     @Query(filter: #Predicate<Word> { $0.inCurrentList })
     private var words: [Word]
@@ -26,6 +29,8 @@ struct HomeView: View {
 
                     genderLegend
 
+                    genusRulesLink
+
                     levelsSection
 
                     topicsSection
@@ -38,6 +43,7 @@ struct HomeView: View {
             .navigationTitle("Wortschatz")
             .toolbar { SessionTimerToolbar() }
             .navigationDestination(for: StudyMode.self) { StudyView(mode: $0) }
+            .navigationDestination(for: GenusRulesRoute.self) { _ in GenusRulesView() }
         }
     }
 
@@ -144,6 +150,31 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Genusregeln
+
+    private var genusRulesLink: some View {
+        NavigationLink(value: GenusRulesRoute()) {
+            HStack(spacing: 12) {
+                Image(systemName: "lightbulb.fill")
+                    .foregroundStyle(.orange)
+                    .frame(width: 32)
+                Text("Genusregeln")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color(.secondarySystemGroupedBackground))
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Levels

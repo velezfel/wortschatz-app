@@ -425,3 +425,37 @@ struct PluralHintAndDailyTrainingTests {
         #expect(PracticeLog(defaults: defaults).trainingDone(on: .now))
     }
 }
+
+@MainActor
+struct GenusRuleTests {
+    private func rule(_ lemma: String, plural: String = "") -> String? {
+        GenusRuleService.rule(forLemma: lemma, plural: plural)?.id
+    }
+
+    @Test func rulesLoadFromBundle() {
+        #expect(GenusRuleService.rules.count == 27)
+    }
+
+    @Test func suffixRules() {
+        #expect(rule("Rechnung") == "ung")
+        #expect(rule("Hündchen") == "chen")
+        #expect(rule("Student") == "ent")
+        #expect(rule("Zimmer") == "er")
+    }
+
+    @Test func excludedAndFalsePositives() {
+        #expect(rule("Kuchen") == nil)
+        #expect(rule("Dokument") == "ment")
+        #expect(rule("Lehrerin", plural: "Lehrerinnen") == "in")
+        #expect(rule("Wein", plural: "Weine") == nil)
+    }
+
+    /// Exceptions still match their rule, so the card can warn that the gender differs.
+    @Test func exceptionsMatchARuleWithAnotherGender() {
+        let kaese = GenusRuleService.rule(forLemma: "Käse", plural: "Käse")
+        #expect(kaese?.id == "e")
+        #expect(kaese?.gender == .die)
+        #expect(kaese?.ausnahmen.contains("der Käse") == true)
+        #expect(GenusRuleService.rule(forLemma: "Zimmer", plural: "Zimmer")?.gender == .der)
+    }
+}

@@ -1,0 +1,1042 @@
+[
+ {
+  "id": "ung",
+  "titel": "Endung -ung",
+  "typ": "suffix",
+  "muster": "ung",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Bildet aus Verben Substantive für eine Handlung oder ihr Ergebnis (die Anmeldung, die Lösung).",
+  "quelle": "https://en.wiktionary.org/wiki/-ung",
+  "quelle_name": "Wiktionary (en), Seite „-ung“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Anmeldung",
+   "die Einladung",
+   "die Entschuldigung",
+   "die Führung",
+   "die Kleidung",
+   "die Lösung"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 122,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ung“",
+    "url": "https://en.wiktionary.org/wiki/-ung"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ung“ (Grammatik: die -ung)",
+    "url": "https://www.duden.de/rechtschreibung/_ung"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "heit",
+  "titel": "Endung -heit",
+  "typ": "suffix",
+  "muster": "heit",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Macht aus Adjektiven oder Substantiven abstrakte Substantive (die Gesundheit, die Freiheit, die Kindheit).",
+  "quelle": "https://en.wiktionary.org/wiki/-heit",
+  "quelle_name": "Wiktionary (en), Seite „-heit“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Gesundheit",
+   "die Krankheit",
+   "die Einzelheit",
+   "die Freiheit",
+   "die Gelegenheit",
+   "die Gewohnheit"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 12,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-heit“",
+    "url": "https://en.wiktionary.org/wiki/-heit"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-heit“ (Grammatik: die -heit)",
+    "url": "https://www.duden.de/rechtschreibung/_heit"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "keit",
+  "titel": "Endung -keit",
+  "typ": "suffix",
+  "muster": "keit",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Variante von -heit, z. B. nach -ig, -lich, -bar (die Möglichkeit, die Fähigkeit).",
+  "quelle": "https://en.wiktionary.org/wiki/-keit",
+  "quelle_name": "Wiktionary (en), Seite „-keit“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Sehenswürdigkeit",
+   "die Arbeitslosigkeit",
+   "die Flüssigkeit",
+   "die Fähigkeit",
+   "die Geschwindigkeit",
+   "die Möglichkeit"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 11,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-keit“",
+    "url": "https://en.wiktionary.org/wiki/-keit"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-keit“ (Grammatik: die -keit)",
+    "url": "https://www.duden.de/rechtschreibung/_keit"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "schaft",
+  "titel": "Endung -schaft",
+  "typ": "suffix",
+  "muster": "schaft",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Gruppen, Beziehungen oder Zustände (die Freundschaft, die Mannschaft, die Gesellschaft).",
+  "quelle": "https://en.wiktionary.org/wiki/-schaft",
+  "quelle_name": "Wiktionary (en), Seite „-schaft“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Landschaft",
+   "die Mannschaft",
+   "die Botschaft",
+   "die Freundschaft",
+   "die Gemeinschaft",
+   "die Gesellschaft"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 11,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-schaft“",
+    "url": "https://en.wiktionary.org/wiki/-schaft"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-schaft“ (Grammatik: die -schaft)",
+    "url": "https://www.duden.de/rechtschreibung/_schaft"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ei",
+  "titel": "Endung -ei",
+  "typ": "suffix",
+  "muster": "ei",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Orte, an denen etwas gemacht wird, und Länder (die Bäckerei, die Polizei, die Mongolei).",
+  "quelle": "https://en.wiktionary.org/wiki/-ei",
+  "quelle_name": "Wiktionary (en), Seite „-ei“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Ei"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Bäckerei",
+   "die Polizei",
+   "die Datei",
+   "die Kriminalpolizei"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 4,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ei“",
+    "url": "https://en.wiktionary.org/wiki/-ei"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ei“ (Grammatik: die -ei)",
+    "url": "https://www.duden.de/rechtschreibung/_ei"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ie",
+  "titel": "Endung -ie",
+  "typ": "suffix",
+  "muster": "ie",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Meist Lehnwörter aus dem Lateinischen oder Französischen (die Biologie, die Energie, die Familie).",
+  "quelle": "https://en.wiktionary.org/wiki/-ie",
+  "quelle_name": "Wiktionary (en), Seite „-ie“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Knie",
+   "Portemonnaie"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Familie",
+   "die Batterie",
+   "die Biologie",
+   "die Drogerie",
+   "die Energie",
+   "die Fantasie/Phantasie"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 17,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ie“",
+    "url": "https://en.wiktionary.org/wiki/-ie"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ik",
+  "titel": "Endung -ik",
+  "typ": "suffix",
+  "muster": "ik",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Fachgebiete und Lehnwörter aus dem Lateinischen/Griechischen (die Musik, die Grafik, die Klinik).",
+  "quelle": "https://en.wiktionary.org/wiki/-ik",
+  "quelle_name": "Wiktionary (en), Seite „-ik“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Streik"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Kosmetik",
+   "die Musik",
+   "die Fabrik",
+   "die Grafik",
+   "die Gymnastik",
+   "die Klinik"
+  ],
+  "ausnahmen": [
+   "das Plastik"
+  ],
+  "n_palabras": 11,
+  "n_ausnahmen": 1,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ik“",
+    "url": "https://en.wiktionary.org/wiki/-ik"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ik“ (Grammatik: die -ik)",
+    "url": "https://www.duden.de/rechtschreibung/_ik"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ion",
+  "titel": "Endung -ion",
+  "typ": "suffix",
+  "muster": "ion",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Lehnwörter auf -ion, auch -tion und -sion (die Information, die Diskussion, die Situation).",
+  "quelle": "https://en.wiktionary.org/wiki/-ion",
+  "quelle_name": "Wiktionary (en), Seite „-ion“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Information",
+   "die Rezeption",
+   "die Portion",
+   "die Situation",
+   "die Aktion",
+   "die Diskussion"
+  ],
+  "ausnahmen": [
+   "das Stadion"
+  ],
+  "n_palabras": 26,
+  "n_ausnahmen": 1,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ion“",
+    "url": "https://en.wiktionary.org/wiki/-ion"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "age",
+  "titel": "Endung -age",
+  "typ": "suffix",
+  "muster": "age",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Lehnwörter aus dem Französischen oder Englischen (die Garage, die Etage, die Reportage). Achtung: Frage, Lage, Aussage sind deutsche Wörter auf -e, auch weiblich.",
+  "quelle": "https://en.wiktionary.org/wiki/-age",
+  "quelle_name": "Wiktionary (en), Seite „-age“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Garage",
+   "die Homepage",
+   "die Etage",
+   "die Reportage"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 4,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-age“",
+    "url": "https://en.wiktionary.org/wiki/-age"
+   }
+  ],
+  "ausschliessen_endungen": [
+   "sage",
+   "frage",
+   "lage"
+  ]
+ },
+ {
+  "id": "anz",
+  "titel": "Endung -anz",
+  "typ": "suffix",
+  "muster": "anz",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Lehnwörter auf -anz (die Distanz, die Toleranz).",
+  "quelle": "https://en.wiktionary.org/wiki/-anz",
+  "quelle_name": "Wiktionary (en), Seite „-anz“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Tanz"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Distanz"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 1,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-anz“",
+    "url": "https://en.wiktionary.org/wiki/-anz"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "enz",
+  "titel": "Endung -enz",
+  "typ": "suffix",
+  "muster": "enz",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Lehnwörter auf -enz (die Konferenz, die Intelligenz).",
+  "quelle": "https://en.wiktionary.org/wiki/-enz",
+  "quelle_name": "Wiktionary (en), Seite „-enz“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "die Intelligenz",
+   "die Konferenz",
+   "die Konkurrenz"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 3,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-enz“",
+    "url": "https://en.wiktionary.org/wiki/-enz"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "in",
+  "titel": "Endung -in",
+  "typ": "suffix",
+  "muster": "in",
+  "genus": "die",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Weibliche Form von Personen und Tieren (die Lehrerin, die Ärztin).",
+  "quelle": "https://en.wiktionary.org/wiki/-in",
+  "quelle_name": "Wiktionary (en), Seite „-in“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "innen",
+  "beispiele": [
+   "die Partnerin",
+   "die Chefin",
+   "die Freundin",
+   "die Kollegin",
+   "die Kundin",
+   "die Nachbarin"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 88,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-in“",
+    "url": "https://en.wiktionary.org/wiki/-in"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-in“ (Grammatik: die -in, Genitiv: der -in, Plural: die -innen)",
+    "url": "https://www.duden.de/rechtschreibung/_in"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "chen",
+  "titel": "Endung -chen",
+  "typ": "suffix",
+  "muster": "chen",
+  "genus": "das",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Verkleinerung: immer sächlich (das Mädchen, das Hündchen).",
+  "quelle": "https://en.wiktionary.org/wiki/-chen",
+  "quelle_name": "Wiktionary (en), Seite „-chen“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Fundsachen",
+   "Kennzeichen",
+   "Knochen",
+   "Kuchen",
+   "Verkehrszeichen",
+   "Zeichen"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "das Brötchen",
+   "das Hähnchen",
+   "das Mädchen",
+   "das Hähnchen/Hühnchen",
+   "das Märchen"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 5,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-chen“",
+    "url": "https://en.wiktionary.org/wiki/-chen"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "lein",
+  "titel": "Endung -lein",
+  "typ": "suffix",
+  "muster": "lein",
+  "genus": "das",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Verkleinerung: immer sächlich (das Kindlein).",
+  "quelle": "https://en.wiktionary.org/wiki/-lein",
+  "quelle_name": "Wiktionary (en), Seite „-lein“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [],
+  "ausnahmen": [],
+  "n_palabras": 0,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-lein“",
+    "url": "https://en.wiktionary.org/wiki/-lein"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-lein“ (Grammatik: das -lein)",
+    "url": "https://www.duden.de/rechtschreibung/_lein"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "nis",
+  "titel": "Endung -nis",
+  "typ": "suffix",
+  "muster": "nis",
+  "genus": "das",
+  "verlaesslichkeit": "mittel",
+  "erklaerung": "Meist sächlich, manchmal weiblich (das Ergebnis, das Geheimnis; die Erlaubnis).",
+  "quelle": "https://en.wiktionary.org/wiki/-nis",
+  "quelle_name": "Wiktionary (en), Seite „-nis“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Tennis"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "das Ergebnis",
+   "das Zeugnis",
+   "das Ereignis",
+   "das Erlebnis",
+   "das Gefängnis",
+   "das Geheimnis"
+  ],
+  "ausnahmen": [
+   "die Erlaubnis",
+   "die Arbeitserlaubnis"
+  ],
+  "n_palabras": 10,
+  "n_ausnahmen": 2,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-nis“",
+    "url": "https://en.wiktionary.org/wiki/-nis"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "tum",
+  "titel": "Endung -tum",
+  "typ": "suffix",
+  "muster": "tum",
+  "genus": "das",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Meist sächlich; männlich nur Irrtum und Reichtum.",
+  "quelle": "https://en.wiktionary.org/wiki/-tum",
+  "quelle_name": "Wiktionary (en), Seite „-tum“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Datum"
+  ],
+  "plural_requerido": "",
+  "beispiele": [],
+  "ausnahmen": [],
+  "n_palabras": 0,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-tum“",
+    "url": "https://en.wiktionary.org/wiki/-tum"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-tum“ (Grammatik: das -tum)",
+    "url": "https://www.duden.de/rechtschreibung/_tum"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "um",
+  "titel": "Endung -um",
+  "typ": "suffix",
+  "muster": "um",
+  "genus": "das",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Lehnwörter aus dem Lateinischen (das Museum, das Studium, das Zentrum).",
+  "quelle": "https://en.wiktionary.org/wiki/-um",
+  "quelle_name": "Wiktionary (en), Seite „-um“",
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Baum",
+   "Raum",
+   "Traum"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "das Datum",
+   "das Praktikum",
+   "das Studium",
+   "das Einkaufszentrum",
+   "das Museum",
+   "das Stipendium"
+  ],
+  "ausnahmen": [
+   "der Konsum"
+  ],
+  "n_palabras": 11,
+  "n_ausnahmen": 1,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-um“",
+    "url": "https://en.wiktionary.org/wiki/-um"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ling",
+  "titel": "Endung -ling",
+  "typ": "suffix",
+  "muster": "ling",
+  "genus": "der",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Personen oder Dinge mit einer Eigenschaft (der Lehrling, der Frühling, der Schwächling).",
+  "quelle": "https://en.wiktionary.org/wiki/-ling",
+  "quelle_name": "Wiktionary (en), Seite „-ling“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Lehrling"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 1,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ling“",
+    "url": "https://en.wiktionary.org/wiki/-ling"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ling“ (Grammatik: der -ling)",
+    "url": "https://www.duden.de/rechtschreibung/_ling"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ismus",
+  "titel": "Endung -ismus",
+  "typ": "suffix",
+  "muster": "ismus",
+  "genus": "der",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Lehren, Richtungen und Bewegungen (der Tourismus).",
+  "quelle": "https://en.wiktionary.org/wiki/-ismus",
+  "quelle_name": "Wiktionary (en), Seite „-ismus“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Tourismus"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 1,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ismus“",
+    "url": "https://en.wiktionary.org/wiki/-ismus"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ismus“ (Grammatik: der -ismus)",
+    "url": "https://www.duden.de/rechtschreibung/_ismus"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ist",
+  "titel": "Endung -ist",
+  "typ": "suffix",
+  "muster": "ist",
+  "genus": "der",
+  "verlaesslichkeit": "sehr hoch",
+  "erklaerung": "Personen, schwache Deklination (der Tourist, der Journalist, der Polizist).",
+  "quelle": "https://en.wiktionary.org/wiki/-ist",
+  "quelle_name": "Wiktionary (en), Seite „-ist“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Frist"
+  ],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Tourist",
+   "der Journalist",
+   "der Pensionist",
+   "der Polizist",
+   "der Spezialist"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 5,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ist“",
+    "url": "https://en.wiktionary.org/wiki/-ist"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ist“ (Grammatik: der -ist)",
+    "url": "https://www.duden.de/rechtschreibung/_ist"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ant",
+  "titel": "Endung -ant",
+  "typ": "suffix",
+  "muster": "ant",
+  "genus": "der",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Personen, meist von Verben abgeleitet, schwache Deklination (der Praktikant, der Migrant).",
+  "quelle": "https://en.wiktionary.org/wiki/-ant",
+  "quelle_name": "Wiktionary (en), Seite „-ant“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Migrant",
+   "der Praktikant"
+  ],
+  "ausnahmen": [
+   "das Restaurant"
+  ],
+  "n_palabras": 3,
+  "n_ausnahmen": 1,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-ant“",
+    "url": "https://en.wiktionary.org/wiki/-ant"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-ant“ (Grammatik: der -ant)",
+    "url": "https://www.duden.de/rechtschreibung/_ant"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "er",
+  "titel": "Endung -er",
+  "typ": "suffix",
+  "muster": "er",
+  "genus": "der",
+  "verlaesslichkeit": "mittel",
+  "erklaerung": "Personen und Geräte, die von Verben kommen, sind männlich (der Lehrer, der Fahrer, der Drucker). Andere Wörter auf -er haben oft ein anderes Genus: Familie (die Mutter, die Schwester), viele Dinge (das Zimmer, das Wasser, das Fenster).",
+  "quelle": "https://en.wiktionary.org/wiki/-er",
+  "quelle_name": "Wiktionary (en), Seite „-er“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Absender",
+   "der Anrufbeantworter",
+   "der Ausländer",
+   "der Bruder",
+   "der Computer",
+   "der Drucker"
+  ],
+  "ausnahmen": [
+   "das Alter",
+   "das Bier",
+   "die Butter",
+   "das Doppelzimmer",
+   "das Einzelzimmer",
+   "das Feuer",
+   "das Fieber",
+   "die Geschwister",
+   "die Großmutter",
+   "das Meer",
+   "die Mutter",
+   "die Nummer",
+   "das Papier",
+   "die Schwester",
+   "die Tochter",
+   "das Wasser",
+   "das Wetter",
+   "das Zimmer",
+   "die Feier",
+   "das Fenster",
+   "das Gewitter",
+   "das Klavier",
+   "das Messer",
+   "das Mineralwasser",
+   "das Poster",
+   "das Schlafzimmer",
+   "das Theater",
+   "das Tier",
+   "das Wohnzimmer",
+   "das Abenteuer",
+   "die Dauer",
+   "das Haustier",
+   "die Krankenschwester",
+   "das Lager",
+   "das Leder",
+   "die Leiter",
+   "die Mauer",
+   "die Mehrwertsteuer",
+   "die Oper",
+   "das Opfer",
+   "das Orchester",
+   "das Pflaster",
+   "die Rufnummer",
+   "das Schaufenster",
+   "die Schulter",
+   "das Semester",
+   "die Steuer",
+   "das Ufer",
+   "das Wunder"
+  ],
+  "n_palabras": 158,
+  "n_ausnahmen": 49,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-er“",
+    "url": "https://en.wiktionary.org/wiki/-er"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-er“ (Grammatik: der -er)",
+    "url": "https://www.duden.de/rechtschreibung/_er"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "eur",
+  "titel": "Endung -eur",
+  "typ": "suffix",
+  "muster": "eur",
+  "genus": "der",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Personen, meist Lehnwörter aus dem Französischen (der Friseur).",
+  "quelle": "https://en.wiktionary.org/wiki/-eur",
+  "quelle_name": "Wiktionary (en), Seite „-eur“",
+  "pruefstatus": "Wiktionary und Duden stimmen überein",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "beispiele": [
+   "der Coiffeur",
+   "der Friseur",
+   "der Ingenieur"
+  ],
+  "ausnahmen": [],
+  "n_palabras": 3,
+  "n_ausnahmen": 0,
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-eur“",
+    "url": "https://en.wiktionary.org/wiki/-eur"
+   },
+   {
+    "name": "Duden, Suffixeintrag „-eur“ (Grammatik: der -eur)",
+    "url": "https://www.duden.de/rechtschreibung/_eur"
+   }
+  ],
+  "ausschliessen_endungen": []
+ },
+ {
+  "id": "ent",
+  "titel": "Endung -ent",
+  "typ": "suffix",
+  "muster": "ent",
+  "genus": "der",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Personen, abgeleitet von Verben, schwache Deklination (der Student, der Patient).",
+  "quelle": "https://www.duden.de/rechtschreibung/_ent",
+  "quelle_name": "Duden, Suffixeintrag „-ent“ (Grammatik: der -ent)",
+  "quellen": [
+   {
+    "name": "Duden, Suffixeintrag „-ent“ (Grammatik: der -ent)",
+    "url": "https://www.duden.de/rechtschreibung/_ent"
+   },
+   {
+    "name": "Wiktionary (de), Seite „-ent“: meist personenbezogen",
+    "url": "https://de.wiktionary.org/wiki/-ent"
+   }
+  ],
+  "pruefstatus": "Duden und de.Wiktionary gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "ausschliessen_endungen": [
+   "ment"
+  ],
+  "beispiele": [
+   "der Student",
+   "der Patient"
+  ],
+  "ausnahmen": [
+   "das Talent"
+  ],
+  "n_palabras": 3,
+  "n_ausnahmen": 1
+ },
+ {
+  "id": "ment",
+  "titel": "Endung -ment",
+  "typ": "suffix",
+  "muster": "ment",
+  "genus": "das",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Bildet aus Verben sächliche Substantive (das Dokument, das Instrument).",
+  "quelle": "https://de.wiktionary.org/wiki/-ment",
+  "quelle_name": "Wiktionary (de), Seite „-ment“: sächliche Substantive",
+  "quellen": [
+   {
+    "name": "Wiktionary (de), Seite „-ment“: sächliche Substantive",
+    "url": "https://de.wiktionary.org/wiki/-ment"
+   }
+  ],
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [],
+  "plural_requerido": "",
+  "ausschliessen_endungen": [],
+  "beispiele": [
+   "das Apartment",
+   "das Instrument",
+   "das Medikament",
+   "das Abonnement",
+   "das Dokument"
+  ],
+  "ausnahmen": [
+   "der Moment"
+  ],
+  "n_palabras": 6,
+  "n_ausnahmen": 1
+ },
+ {
+  "id": "ma",
+  "titel": "Endung -ma",
+  "typ": "suffix",
+  "muster": "ma",
+  "genus": "das",
+  "verlaesslichkeit": "mittel",
+  "erklaerung": "Sächliche Substantive griechischer Herkunft (das Thema, das Klima).",
+  "quelle": "https://de.wiktionary.org/wiki/-ma",
+  "quelle_name": "Wiktionary (de), Seite „-ma“: sächliche Substantive aus dem Griechischen",
+  "quellen": [
+   {
+    "name": "Wiktionary (de), Seite „-ma“: sächliche Substantive aus dem Griechischen",
+    "url": "https://de.wiktionary.org/wiki/-ma"
+   }
+  ],
+  "pruefstatus": "aus Wiktionary-Seite gelesen",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Oma"
+  ],
+  "plural_requerido": "",
+  "ausschliessen_endungen": [],
+  "beispiele": [
+   "das Thema",
+   "das Klima"
+  ],
+  "ausnahmen": [
+   "die Firma"
+  ],
+  "n_palabras": 3,
+  "n_ausnahmen": 1
+ },
+ {
+  "id": "e",
+  "titel": "Endung -e",
+  "typ": "suffix",
+  "muster": "e",
+  "genus": "die",
+  "verlaesslichkeit": "hoch",
+  "erklaerung": "Substantive auf -e sind meist weiblich (die Blume, die Bluse, die Lampe). Ausnahmen: männliche Personen und Tiere mit schwacher Deklination (der Junge, der Kollege, der Kunde), einige männliche Wörter (der Käse, der Name, der Buchstabe, der Gedanke, der Glaube, der Wille), Wörter auf -ee (der Kaffee, der Tee, der Schnee) und einige sächliche (das Auge, das Ende, das Interesse, das Gebäude, das Gemüse).",
+  "quelle": "https://en.wiktionary.org/wiki/-e",
+  "quelle_name": "Wiktionary (en), Seite „-e“: bildet weibliche Substantive",
+  "quellen": [
+   {
+    "name": "Wiktionary (en), Seite „-e“: bildet weibliche Substantive",
+    "url": "https://en.wiktionary.org/wiki/-e"
+   }
+  ],
+  "pruefstatus": "Wiktionary: Muster nur bei Ableitungen belegt; Häufigkeit aus words_clean.csv",
+  "ausnahmen_manuell": [],
+  "falsos_positivos": [
+   "Hinweise",
+   "Portemonnaie",
+   "Portemonnaie/Portmonee",
+   "Service"
+  ],
+  "plural_requerido": "",
+  "ausschliessen_endungen": [],
+  "beispiele": [
+   "die Adresse",
+   "die Anrede",
+   "die Ansage",
+   "die Anzeige",
+   "die Aufgabe",
+   "die Aussage"
+  ],
+  "ausnahmen": [
+   "das Auge",
+   "der Beamte",
+   "der Buchstabe",
+   "das Ende",
+   "der Erwachsene",
+   "der Familienname",
+   "das Gemüse",
+   "der Jugendliche",
+   "der Junge",
+   "der Kaffee",
+   "der Kollege",
+   "der Kunde",
+   "der Name",
+   "der See",
+   "der Tee",
+   "der Verwandte",
+   "der Vorname",
+   "das Interesse",
+   "der Käse",
+   "der Schnee",
+   "der Experte",
+   "der Friede",
+   "das Gebirge",
+   "das Gebäude",
+   "der Gedanke",
+   "das Knie",
+   "der Neffe",
+   "der Serviceangestellte",
+   "der Zeuge",
+   "das Zuhause",
+   "der Glaube",
+   "der Wille"
+  ],
+  "n_palabras": 297,
+  "n_ausnahmen": 30
+ }
+]

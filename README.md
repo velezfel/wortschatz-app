@@ -37,6 +37,9 @@ The interface is entirely in German, so you practise the language while using th
   voice) for the word, the example sentence and every conjugated form.
 - **Example sentence** for almost every word.
 - **Spanish translation** behind a button. Using it is honest: the card then counts as *not known*.
+- **Genus rules (Genus-Regeln):** after checking a noun, right or wrong, a card explains the rule that applies
+  to the word (e.g. *-ung → die*), or warns that it is an exception to the usual gender (e.g. *der Käse*). The 27 rules, with examples, are listed
+  in `genus_rules.json` and can be browsed in the app.
 
 ### Visual design
 - Gender system: **der = blue ●**, **die = red ▲**, **das = green ■**. Colour plus shape, so it works without
@@ -135,7 +138,7 @@ open Wortschatz.xcodeproj
 2. To run on a device, choose your own team under *Signing & Capabilities* (and change the bundle identifier if needed).
 3. Press **Run** (⌘R). The word list is imported on first launch.
 
-Run the tests with **⌘U**: 78 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
+Run the tests with **⌘U**: 79 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
 selection, answer checking, mastery rules, daily training, the session timer, syllables, conjugation parsing, and
 the whole sync logic.
 
@@ -145,11 +148,12 @@ the whole sync logic.
 
 ```
 Wortschatz/                      iOS app (SwiftUI + SwiftData)
-├── Models/                      Word (SwiftData model), Genus (gender colours/shapes), StudyMode
+├── Models/                      Word (SwiftData model), Genus (gender colours/shapes), StudyMode, GenusRule
 ├── Services/
 │   ├── CSVParser, WordImporter  RFC 4180 CSV parsing, idempotent import that keeps progress
 │   ├── WordPicker               Weighted random selection
 │   ├── AnswerChecker            Article + plural checking
+│   ├── GenusRuleService         Loads the gender rules from genus_rules.json
 │   ├── DailyTraining, PracticeLog, SessionTimer
 │   ├── ConjugationService       Wiktionary download and parsing
 │   ├── SpeechService, Syllables Text-to-speech, stressed-syllable marking
@@ -157,7 +161,8 @@ Wortschatz/                      iOS app (SwiftUI + SwiftData)
 ├── Views/                       Home, Study, Card, Conjugation, Stats, Calendar, Settings, …
 └── Resources/
     ├── words_clean.csv          Full word list (3,020 entries)
-    └── words_sample.csv         41-word sample, used if the full list is missing
+    ├── words_sample.csv         41-word sample, used if the full list is missing
+    └── genus_rules.json         27 gender rules with explanations and examples
 WortschatzTests/                 Unit tests (Swift Testing)
 WortschatzUITests/               UI tests (XCUIAutomation)
 cloudflare-worker/               Optional self-hosted backup backend (separate from the app)
