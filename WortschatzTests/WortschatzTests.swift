@@ -449,4 +449,13 @@ struct GenusRuleTests {
         #expect(rule("Lehrerin", plural: "Lehrerinnen") == "in")
         #expect(rule("Wein", plural: "Weine") == nil)
     }
+
+    /// Exceptions still match their rule, so the card can warn that the gender differs.
+    @Test func exceptionsMatchARuleWithAnotherGender() {
+        let kaese = GenusRuleService.rule(forLemma: "Käse", plural: "Käse")
+        #expect(kaese?.id == "e")
+        #expect(kaese?.gender == .die)
+        #expect(kaese?.ausnahmen.contains("der Käse") == true)
+        #expect(GenusRuleService.rule(forLemma: "Zimmer", plural: "Zimmer")?.gender == .der)
+    }
 }

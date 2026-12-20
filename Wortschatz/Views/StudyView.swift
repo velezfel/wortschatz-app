@@ -209,7 +209,9 @@ struct StudyView: View {
 
             if let nounResult {
                 resultBanner(result: nounResult, usedTranslation: usedTranslationHint)
-                if !nounResult.articleCorrect, let rule = GenusRuleService.rule(for: word) {
+                // Shown after every check, right or wrong: it reinforces the rule,
+                // and the card itself warns when the word is an exception.
+                if let rule = GenusRuleService.rule(for: word) {
                     GenusRuleCard(rule: rule, word: word)
                 }
             }
