@@ -162,7 +162,7 @@ Wortschatz/                      iOS app (SwiftUI + SwiftData)
 │   └── SyncService, SyncClient, CloudSettings, DeviceKeyStore   Optional cloud backup
 ├── Views/                       Home, Study, Card, Conjugation, Stats, Calendar, Settings, …
 └── Resources/
-    ├── words_clean.csv          Full word list (3,020 entries)
+    ├── words_clean.csv          Full word list (3,019 entries)
     ├── words_sample.csv         41-word sample, used if the full list is missing
     └── genus_rules.json         27 gender rules with explanations and examples
 WortschatzTests/                 Unit tests (Swift Testing)
