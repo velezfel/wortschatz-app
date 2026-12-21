@@ -51,7 +51,9 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Study modes
 - **Alles gemischt:** all words.
-- **Tagestraining (daily training):** 50 words still to learn + 50 mastered words, chosen once per day. Completing it
+- **Tagestraining (daily training):** new words + already mastered words, chosen once per day. In Einstellungen you set both
+  numbers (50 + 50 by default, no upper limit, never both 0) and which levels (A1, A2, B1; one or several) the words come from. Changing the
+  settings re-picks today's words. Completing it
   earns a yellow star in the calendar.
 - **Nach Niveau:** A1, A2 or B1.
 - **Nach Thema:** 20 topics (food, travel, work, feelings, …).
