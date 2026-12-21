@@ -161,6 +161,17 @@ final class Word {
         !translationES.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Lemmas (exact spelling, case-sensitive) that appear in more than one entry, e.g. *der See* / *die See*.
+    /// The front of such a card can't be answered without a hint, so the card shows the meaning for free.
+    static func ambiguousLemmas(in words: [Word]) -> Set<String> {
+        var seen = Set<String>()
+        var repeated = Set<String>()
+        for word in words where !seen.insert(word.lemma).inserted {
+            repeated.insert(word.lemma)
+        }
+        return repeated
+    }
+
     var genera: [Genus] { Genus.parse(article) }
     var isNoun: Bool { !genera.isEmpty }
 

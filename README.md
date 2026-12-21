@@ -37,6 +37,8 @@ The interface is entirely in German, so you practise the language while using th
   voice) for the word, the example sentence and every conjugated form.
 - **Example sentence** for almost every word.
 - **Spanish translation** behind a button. Using it is honest: the card then counts as *not known*.
+  Exception: words spelled exactly like another entry (e.g. *der See* "lago" / *die See* "mar") show their
+  translation on the front for free, since the card would otherwise be ambiguous.
 - **Genus rules (Genus-Regeln):** after checking a noun, right or wrong, a card explains the rule that applies
   to the word (e.g. *-ung → die*), or warns that it is an exception to the usual gender (e.g. *der Käse*). The 27 rules, with examples, are listed
   in `genus_rules.json` and can be browsed in the app.

@@ -11,6 +11,9 @@ struct CardView: View {
     var prepositionHint = false
     /// Shows the Spanish translation hint (counts the card as not known).
     var translationHint = false
+    /// Shows the Spanish meaning on the front for free, because another entry has the same spelling
+    /// (e.g. *der See* / *die See*). Never counts as "not known".
+    var showsMeaning = false
     /// True when the card was already counted wrong (e.g. failed noun check).
     var alreadyFailed = false
     /// Called when the user taps the „Übersetzung“ hint button.
@@ -110,7 +113,11 @@ struct CardView: View {
             Spacer(minLength: 4)
 
             if word.hasTranslation {
-                translationSection
+                if showsMeaning {
+                    meaningSection
+                } else {
+                    translationSection
+                }
             }
         }
         .padding(14)
@@ -168,6 +175,33 @@ struct CardView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
+    }
+
+    /// Free meaning for words spelled like another entry; the translated example appears once revealed.
+    private var meaningSection: some View {
+        VStack(spacing: 6) {
+            Label(word.translationES, systemImage: "text.magnifyingglass")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+
+            if revealed, !word.exampleES.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("„\(word.exampleES)“")
+                    .font(.subheadline.italic())
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Text("Gleiche Schreibweise, anderes Wort")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color(.tertiarySystemFill))
+        )
     }
 
     @ViewBuilder

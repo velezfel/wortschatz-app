@@ -189,6 +189,17 @@ struct WordProgressTests {
         #expect(word.wrongCount == 1)
     }
 
+    @Test func ambiguousLemmasAreDetectedCaseSensitively() {
+        let words = [
+            Word(record: WordRecord(lemma: "See", article: "der"), sortIndex: 0),
+            Word(record: WordRecord(lemma: "See", article: "die"), sortIndex: 1),
+            Word(record: WordRecord(lemma: "essen"), sortIndex: 2),
+            Word(record: WordRecord(lemma: "Essen", article: "das"), sortIndex: 3),
+            Word(record: WordRecord(lemma: "Haus", article: "das"), sortIndex: 4)
+        ]
+        #expect(Word.ambiguousLemmas(in: words) == ["See"])
+    }
+
     @Test func usingTranslationRecordsErrorAndResetsStreak() {
         var record = WordRecord(lemma: "abfahren")
         record.translationES = "salir, partir"
