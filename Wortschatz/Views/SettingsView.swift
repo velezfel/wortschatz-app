@@ -98,7 +98,7 @@ private struct DailyTrainingSection: View {
         } header: {
             Text("Tagestraining")
         } footer: {
-            Text("Neue Wörter: wie viele noch nicht gemeisterte Wörter pro Tag dazukommen. Wiederholen nach Tagen: ein gemeistertes Wort kommt wieder ins Training, sobald mehr als so viele Tage vergangen sind, seit du es geübt hast (0 = jeden Tag, 1 = höchstens ein Tag Pause). Je mehr Wörter du gemeistert hast, desto höher solltest du diese Zahl wählen, sonst wird das Tagestraining sehr lang. Mindestens ein Niveau bleibt aktiv. Eine Änderung wählt die Wörter von heute neu aus.")
+            Text("Neue Wörter: wie viele noch nicht gemeisterte Wörter pro Tag dazukommen. Wiederholen nach Tagen: ein gemeistertes Wort kommt wieder ins Training, sobald mehr als so viele Tage vergangen sind, seit du es geübt hast (0 = jeden Tag, 1 = höchstens ein Tag Pause). Je mehr Wörter du gemeistert hast, desto höher solltest du diese Zahl wählen, sonst wird das Tagestraining sehr lang. Mindestens ein Niveau bleibt aktiv. Bei einer Änderung bleiben die Wörter von heute erhalten, es kommen nur Wörter dazu oder fallen weg.")
         }
         .toolbar {
             // The number pad has no return key, so offer a button above the keyboard.

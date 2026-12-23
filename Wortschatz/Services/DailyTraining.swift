@@ -35,8 +35,33 @@ enum DailyTraining {
     struct Selection: Codable, Equatable {
         var day: String
         var keys: [String]
-        /// Settings the selection was made with; nil for selections saved before they existed.
+        /// Settings the selection was made with; nil when unknown (older versions).
         var config: Config?
+        /// The keys picked as new words (the rest are due mastered words); nil for older selections.
+        var newKeys: [String]?
+
+        init(day: String, keys: [String], config: Config?, newKeys: [String]? = nil) {
+            self.day = day
+            self.keys = keys
+            self.config = config
+            self.newKeys = newKeys
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            day = try container.decode(String.self, forKey: .day)
+            keys = try container.decode([String].self, forKey: .keys)
+            // Settings saved by older versions have another shape: keep the keys, treat the settings as unknown.
+            config = (try? container.decodeIfPresent(Config.self, forKey: .config)) ?? nil
+            newKeys = try container.decodeIfPresent([String].self, forKey: .newKeys)
+        }
+    }
+
+    /// Result of `select`: the new words and the due mastered words.
+    struct Picked: Equatable {
+        var newKeys: [String]
+        var dueKeys: [String]
+        var all: [String] { newKeys + dueKeys }
     }
 
     /// Current settings, made valid: the numbers are never negative and at least one level is active.
@@ -71,42 +96,72 @@ enum DailyTraining {
     }
 
     /// Today's word keys. Picks and saves a new selection on the first call of a day.
+    /// When the settings change later that day, the selection is rebuilt but keeps today's words
+    /// (still within the chosen levels): the new words being learned are not re-drawn, and mastered
+    /// words already reviewed today (so no longer due) stay in the list and keep counting.
     static func keys(for date: Date = .now,
                      words: [Word],
                      log: PracticeLog,
                      defaults: UserDefaults = .standard) -> [String] {
         let day = log.dayKey(date)
         let config = config(defaults: defaults)
+        let stored = defaults.data(forKey: storageKey)
+            .flatMap { try? JSONDecoder().decode(Selection.self, from: $0) }
+        let todays = stored?.day == day ? stored : nil
         // Reuse today's selection unless the user changed the settings since it was made.
-        if let data = defaults.data(forKey: storageKey),
-           let stored = try? JSONDecoder().decode(Selection.self, from: data),
-           stored.day == day, !stored.keys.isEmpty,
-           (stored.config ?? .default) == config {
-            return stored.keys
+        if let todays, !todays.keys.isEmpty, todays.config == config {
+            return todays.keys
         }
+
         let pool = words.filter { config.levels.contains($0.level) }
+        let byKey = Dictionary(pool.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        // Today's earlier words still in the chosen levels, split into new words and reviews.
+        let earlier = (todays?.keys ?? []).filter { byKey[$0] != nil }
+        let earlierNew = todays?.newKeys.map { Set($0) }
+        let keepingNew = earlier.filter { earlierNew?.contains($0) ?? !(byKey[$0]?.isMastered ?? false) }
+        let keepingDue = earlier.filter { !keepingNew.contains($0) }
+
         var rng = SystemRandomNumberGenerator()
         // Mastered words that are due, the ones left unreviewed longest first.
         let due = pool
             .filter { $0.isMastered && isDue(lastSeen: $0.lastSeen, afterDays: config.reviewAfterDays,
                                              today: date, calendar: log.calendar) }
             .sorted { ($0.lastSeen ?? .distantPast) < ($1.lastSeen ?? .distantPast) }
-        let keys = select(learning: pool.filter { !$0.isMastered }.map(\.key),
-                          due: due.map(\.key),
-                          learningCount: config.learningCount,
-                          using: &rng)
+        let picked = select(learning: pool.filter { !$0.isMastered }.map(\.key),
+                            due: due.map(\.key),
+                            learningCount: config.learningCount,
+                            keepingNew: keepingNew,
+                            keepingDue: keepingDue,
+                            using: &rng)
+        let keys = picked.all
         // Nothing to save before the word list is imported.
-        if !keys.isEmpty, let data = try? JSONEncoder().encode(Selection(day: day, keys: keys, config: config)) {
+        if !keys.isEmpty,
+           let data = try? JSONEncoder().encode(Selection(day: day, keys: keys, config: config,
+                                                          newKeys: picked.newKeys)) {
             defaults.set(data, forKey: storageKey)
         }
         return keys
     }
 
-    /// Up to `learningCount` not-mastered words at random, plus ALL the due mastered words (no cap).
+    /// Up to `learningCount` new words, plus ALL the due mastered words (no cap).
+    /// `keepingNew` (today's earlier new words) are taken first, the rest is drawn at random from
+    /// `learning`; `keepingDue` (today's earlier reviews) stay even if no longer due. No duplicates.
     static func select<R: RandomNumberGenerator>(learning: [String], due: [String],
                                                  learningCount: Int = defaultCount,
-                                                 using rng: inout R) -> [String] {
-        Array(learning.shuffled(using: &rng).prefix(learningCount)) + due
+                                                 keepingNew: [String] = [],
+                                                 keepingDue: [String] = [],
+                                                 using rng: inout R) -> Picked {
+        var newKeys = Array(keepingNew.prefix(learningCount))
+        var taken = Set(newKeys)
+        let missing = max(learningCount - newKeys.count, 0)
+        let drawn = learning.filter { !taken.contains($0) }.shuffled(using: &rng).prefix(missing)
+        newKeys += drawn
+        taken.formUnion(drawn)
+        var dueKeys: [String] = []
+        for key in keepingDue + due where taken.insert(key).inserted {
+            dueKeys.append(key)
+        }
+        return Picked(newKeys: newKeys, dueKeys: dueKeys)
     }
 
     /// True when every selected word still in the list is mastered.

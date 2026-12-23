@@ -448,7 +448,7 @@ struct PluralHintAndDailyTrainingTests {
         var rng = SplitMix64(state: 7)
         let learning = (0..<80).map { "l\($0)|der" }
         let due = (0..<70).map { "m\($0)|die" }
-        let keys = DailyTraining.select(learning: learning, due: due, using: &rng)
+        let keys = DailyTraining.select(learning: learning, due: due, using: &rng).all
         #expect(keys.filter { $0.hasPrefix("l") }.count == 50)
         // No cap on the due mastered words.
         #expect(keys.filter { $0.hasPrefix("m") }.count == 70)
@@ -459,9 +459,43 @@ struct PluralHintAndDailyTrainingTests {
         var rng = SplitMix64(state: 7)
         let learning = (0..<80).map { "l\($0)|der" }
         let due = (0..<30).map { "m\($0)|die" }
-        let keys = DailyTraining.select(learning: learning, due: due, learningCount: 10, using: &rng)
-        #expect(keys.filter { $0.hasPrefix("l") }.count == 10)
-        #expect(keys.filter { $0.hasPrefix("m") }.count == 30)
+        let picked = DailyTraining.select(learning: learning, due: due, learningCount: 10, using: &rng)
+        #expect(picked.newKeys.count == 10)
+        #expect(picked.newKeys.allSatisfy { $0.hasPrefix("l") })
+        #expect(picked.dueKeys == due)
+    }
+
+    @Test func dailySelectionKeepsEarlierWordsFirst() {
+        var rng = SplitMix64(state: 7)
+        let learning = (0..<80).map { "l\($0)|der" }
+        let picked = DailyTraining.select(learning: learning, due: ["m1|die"], learningCount: 5,
+                                          keepingNew: ["l3|der", "l9|der"],
+                                          keepingDue: ["m0|die", "m1|die"], using: &rng)
+        #expect(picked.newKeys.count == 5)
+        #expect(Array(picked.newKeys.prefix(2)) == ["l3|der", "l9|der"])
+        #expect(Set(picked.newKeys).count == 5)
+        // Earlier reviews stay; no duplicates with the due list.
+        #expect(picked.dueKeys == ["m0|die", "m1|die"])
+    }
+
+    @Test func changingTheSettingsLaterKeepsTodaysWords() throws {
+        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+        let log = PracticeLog(defaults: defaults)
+        let words = (0..<50).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
+        for word in words.prefix(20) { word.status = .gemeistert }
+        defaults.set(5, forKey: DailyTraining.learningCountKey)
+        defaults.set(0, forKey: DailyTraining.reviewAfterDaysKey)
+        let first = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(first.count == 25)
+        // Practise everything today: the reviews are no longer due, one new word gets mastered.
+        for word in words where first.contains(word.key) { word.lastSeen = .now }
+        let newWord = try #require(words.first { first.contains($0.key) && !$0.isMastered })
+        newWord.status = .gemeistert
+        // More new words later the same day: today's 25 stay, 3 more are added.
+        defaults.set(8, forKey: DailyTraining.learningCountKey)
+        let second = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(second.count == 28)
+        #expect(Set(first).isSubset(of: Set(second)))
     }
 
     @Test func wordIsDueAfterMoreThanTheChosenDays() throws {

@@ -55,7 +55,8 @@ The interface is entirely in German, so you practise the language while using th
 - **Tagestraining (daily training):** new words (random) + every mastered word that is due for review, chosen once per day. In Einstellungen you set
   how many new words (50 by default), after how many days a mastered word is due again (1 by default: at most one whole day without review;
   0 = every day; more mastered words usually call for a higher number, otherwise the daily list grows long) and which levels (A1, A2, B1; one or several) the
-  words come from. Due words are not capped. Changing the settings re-picks today's words. Completing it
+  words come from. Due words are not capped. Changing the settings later the same day rebuilds the list but keeps today's
+  words (within the chosen levels), so new words being learned are not re-drawn and words reviewed today still count. Completing it
   earns a yellow star in the calendar and, the first time that day, a short celebration (star, confetti in the
   der/die/das colours and a summary; a simple fade with "Reduce Motion").
 - **Nach Niveau:** A1, A2 or B1.
