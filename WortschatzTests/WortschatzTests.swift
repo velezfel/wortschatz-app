@@ -189,6 +189,17 @@ struct WordProgressTests {
         #expect(word.wrongCount == 1)
     }
 
+    @Test func ambiguousLemmasAreDetectedCaseSensitively() {
+        let words = [
+            Word(record: WordRecord(lemma: "See", article: "der"), sortIndex: 0),
+            Word(record: WordRecord(lemma: "See", article: "die"), sortIndex: 1),
+            Word(record: WordRecord(lemma: "essen"), sortIndex: 2),
+            Word(record: WordRecord(lemma: "Essen", article: "das"), sortIndex: 3),
+            Word(record: WordRecord(lemma: "Haus", article: "das"), sortIndex: 4)
+        ]
+        #expect(Word.ambiguousLemmas(in: words) == ["See"])
+    }
+
     @Test func usingTranslationRecordsErrorAndResetsStreak() {
         var record = WordRecord(lemma: "abfahren")
         record.translationES = "salir, partir"
@@ -391,6 +402,66 @@ struct PluralHintAndDailyTrainingTests {
         #expect(keys.filter { $0.hasPrefix("l") }.count == 50)
         #expect(keys.filter { $0.hasPrefix("m") }.count == 30)
         #expect(Set(keys).count == keys.count)
+    }
+
+    @Test func dailySelectionHonoursCustomCounts() {
+        var rng = SplitMix64(state: 7)
+        let learning = (0..<80).map { "l\($0)|der" }
+        let mastered = (0..<30).map { "m\($0)|die" }
+        let keys = DailyTraining.select(learning: learning, mastered: mastered,
+                                        learningCount: 10, masteredCount: 5, using: &rng)
+        #expect(keys.filter { $0.hasPrefix("l") }.count == 10)
+        #expect(keys.filter { $0.hasPrefix("m") }.count == 5)
+    }
+
+    @Test func dailySettingsDefaultToFiftyAllLevelsAndAreClamped() throws {
+        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+        #expect(DailyTraining.config(defaults: defaults) == .default)
+        defaults.set(20, forKey: DailyTraining.learningCountKey)
+        defaults.set(5_000, forKey: DailyTraining.masteredCountKey)
+        defaults.set("B1,A1", forKey: DailyTraining.levelsKey)
+        let config = DailyTraining.config(defaults: defaults)
+        #expect(config.learningCount == 20)
+        #expect(config.masteredCount == 5_000) // no upper limit
+        // Negative counts become 0; both at 0 falls back to the defaults.
+        defaults.set(-3, forKey: DailyTraining.learningCountKey)
+        defaults.set(0, forKey: DailyTraining.masteredCountKey)
+        #expect(DailyTraining.config(defaults: defaults).learningCount == DailyTraining.defaultCount)
+        #expect(DailyTraining.config(defaults: defaults).masteredCount == DailyTraining.defaultCount)
+        defaults.set(0, forKey: DailyTraining.learningCountKey)
+        defaults.set(7, forKey: DailyTraining.masteredCountKey)
+        #expect(DailyTraining.config(defaults: defaults).learningCount == 0)
+        #expect(config.levels == ["A1", "B1"])
+        // No valid level falls back to all of them.
+        defaults.set("", forKey: DailyTraining.levelsKey)
+        #expect(DailyTraining.config(defaults: defaults).levels == DailyTraining.allLevels)
+    }
+
+    @Test func dailySelectionOnlyUsesTheChosenLevels() throws {
+        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+        let log = PracticeLog(defaults: defaults)
+        let levels = ["A1", "A2", "B1"]
+        let words = (0..<90).map { i in
+            Word(record: WordRecord(lemma: "W\(i)", article: "der", level: levels[i % 3]), sortIndex: i)
+        }
+        defaults.set("A1,B1", forKey: DailyTraining.levelsKey)
+        defaults.set(11, forKey: DailyTraining.learningCountKey)
+        defaults.set(0, forKey: DailyTraining.masteredCountKey)
+        let keys = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(keys.count == 11)
+        let chosen = words.filter { keys.contains($0.key) }
+        #expect(chosen.allSatisfy { $0.level == "A1" || $0.level == "B1" })
+    }
+
+    @Test func changingTheSettingsReselectsTodaysWords() throws {
+        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+        let log = PracticeLog(defaults: defaults)
+        let words = (0..<200).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
+        for word in words.prefix(100) { word.status = .gemeistert }
+        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 100)
+        defaults.set(10, forKey: DailyTraining.learningCountKey)
+        defaults.set(5, forKey: DailyTraining.masteredCountKey)
+        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 15)
     }
 
     @Test func dailySelectionStaysTheSameDuringTheDay() throws {

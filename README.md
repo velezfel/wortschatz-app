@@ -37,6 +37,8 @@ The interface is entirely in German, so you practise the language while using th
   voice) for the word, the example sentence and every conjugated form.
 - **Example sentence** for almost every word.
 - **Spanish translation** behind a button. Using it is honest: the card then counts as *not known*.
+  Exception: words spelled exactly like another entry (e.g. *der See* "lago" / *die See* "mar") show their
+  translation on the front for free, since the card would otherwise be ambiguous.
 - **Genus rules (Genus-Regeln):** after checking a noun, right or wrong, a card explains the rule that applies
   to the word (e.g. *-ung → die*), or warns that it is an exception to the usual gender (e.g. *der Käse*). The 27 rules, with examples, are listed
   in `genus_rules.json` and can be browsed in the app.
@@ -49,7 +51,9 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Study modes
 - **Alles gemischt:** all words.
-- **Tagestraining (daily training):** 50 words still to learn + 50 mastered words, chosen once per day. Completing it
+- **Tagestraining (daily training):** new words + already mastered words, chosen once per day. In Einstellungen you set both
+  numbers (50 + 50 by default, no upper limit, never both 0) and which levels (A1, A2, B1; one or several) the words come from. Changing the
+  settings re-picks today's words. Completing it
   earns a yellow star in the calendar.
 - **Nach Niveau:** A1, A2 or B1.
 - **Nach Thema:** 20 topics (food, travel, work, feelings, …).
@@ -160,7 +164,7 @@ Wortschatz/                      iOS app (SwiftUI + SwiftData)
 │   └── SyncService, SyncClient, CloudSettings, DeviceKeyStore   Optional cloud backup
 ├── Views/                       Home, Study, Card, Conjugation, Stats, Calendar, Settings, …
 └── Resources/
-    ├── words_clean.csv          Full word list (3,020 entries)
+    ├── words_clean.csv          Full word list (3,019 entries)
     ├── words_sample.csv         41-word sample, used if the full list is missing
     └── genus_rules.json         27 gender rules with explanations and examples
 WortschatzTests/                 Unit tests (Swift Testing)

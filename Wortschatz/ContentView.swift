@@ -8,20 +8,26 @@ struct ContentView: View {
     @State private var syncService: SyncService?
     @State private var showKeySetup = false
     @State private var sessionTimer = SessionTimer()
+    @State private var selectedTab = AppTab.lernen
+
+    private enum AppTab: Hashable {
+        case lernen, kalender, statistik, einstellungen
+    }
 
     var body: some View {
-        TabView {
-            Tab("Lernen", systemImage: "rectangle.on.rectangle.angled") {
+        TabView(selection: $selectedTab) {
+            Tab("Lernen", systemImage: "rectangle.on.rectangle.angled", value: AppTab.lernen) {
                 HomeView()
             }
-            Tab("Kalender", systemImage: "calendar") {
+            Tab("Kalender", systemImage: "calendar", value: AppTab.kalender) {
                 PracticeCalendarView()
             }
-            Tab("Statistik", systemImage: "chart.bar.fill") {
+            Tab("Statistik", systemImage: "chart.bar.fill", value: AppTab.statistik) {
                 StatsView()
             }
-            Tab("Einstellungen", systemImage: "gearshape") {
-                SettingsView()
+            Tab("Einstellungen", systemImage: "gearshape", value: AppTab.einstellungen) {
+                // "Speichern" in the settings goes back to the home tab.
+                SettingsView(onSave: { selectedTab = .lernen })
             }
         }
         .environment(\.sessionTimer, sessionTimer)

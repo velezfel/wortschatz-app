@@ -42,6 +42,11 @@ struct StudyView: View {
         return allWords.filter(mode.includes)
     }
 
+    /// Lemmas shared by several entries (computed over the whole list, not just this mode's words).
+    private var ambiguousLemmas: Set<String> {
+        Word.ambiguousLemmas(in: allWords)
+    }
+
     /// In topic mode the screen title is already the topic.
     private var isTopicMode: Bool {
         if case .topic = mode { true } else { false }
@@ -55,6 +60,7 @@ struct StudyView: View {
                              revealed: revealed,
                              prepositionHint: showPrepositionHint,
                              translationHint: usedTranslationHint,
+                             showsMeaning: ambiguousLemmas.contains(current.lemma),
                              alreadyFailed: nounResult?.isCorrect == false,
                              onRevealTranslation: { revealTranslation(for: current) },
                              showsTopic: !isTopicMode)

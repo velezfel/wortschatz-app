@@ -9,6 +9,10 @@ struct HomeView: View {
     private var words: [Word]
 
     @Environment(\.sessionTimer) private var sessionTimer
+    // Read only so the Tagestraining subtitle refreshes when the settings change.
+    @AppStorage(DailyTraining.learningCountKey) private var dailyLearningCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.masteredCountKey) private var dailyMasteredCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.levelsKey) private var dailyLevels = ""
 
     private var topics: [String] {
         Array(Set(words.map(\.topic).filter { !$0.isEmpty })).sorted()
@@ -90,6 +94,18 @@ struct HomeView: View {
 
     // MARK: - Tagestraining
 
+    /// e.g. "30 neue + 50 gemeisterte Wörter · A1, A2 – jeden Tag dieselben", from the settings.
+    private var dailySubtitle: String {
+        _ = (dailyLearningCount, dailyMasteredCount, dailyLevels)
+        let config = DailyTraining.config()
+        let counts = [
+            config.learningCount > 0 ? "\(config.learningCount) neue" : nil,
+            config.masteredCount > 0 ? "\(config.masteredCount) gemeisterte" : nil,
+        ].compactMap { $0 }.joined(separator: " + ")
+        let levels = config.levels.joined(separator: ", ")
+        return "\(counts) Wörter · \(levels) – jeden Tag dieselben"
+    }
+
     private var dailyCard: some View {
         let done = sessionTimer?.log.trainingDone(on: .now) ?? false
         return NavigationLink(value: StudyMode.daily) {
@@ -103,7 +119,7 @@ struct HomeView: View {
                     Text("Tagestraining")
                         .font(.headline)
                         .foregroundStyle(.primary)
-                    Text(done ? "Geschafft! Heute alle gemeistert." : "50 neue + 50 gemeisterte Wörter, jeden Tag dieselben")
+                    Text(done ? "Geschafft! Heute alle gemeistert." : dailySubtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

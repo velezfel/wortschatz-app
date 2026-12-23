@@ -4,6 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.sessionTimer) private var sessionTimer
     @Environment(\.syncService) private var syncService
+    /// Called after "Speichern" in the Tagestraining section (the app goes back to the home tab).
+    var onSave: () -> Void = {}
 
     var body: some View {
         NavigationStack {
@@ -11,6 +13,8 @@ struct SettingsView: View {
                 if let log = sessionTimer?.log {
                     GoalSection(log: log)
                 }
+
+                DailyTrainingSection(onSave: onSave)
 
                 ServerSection(settings: CloudSettings.shared, sync: syncService)
 
@@ -29,6 +33,8 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
+            // The number pad has no return key: let the user drag the list to hide the keyboard.
+            .scrollDismissesKeyboard(.interactively)
             .toolbar { SessionTimerToolbar() }
         }
     }
@@ -52,6 +58,101 @@ private struct GoalSection: View {
         } footer: {
             Text("Im Kalender wird ein Tag grün, sobald du so viele Minuten aktiv geübt hast.")
         }
+    }
+}
+
+// MARK: - Tagestraining size
+
+private struct DailyTrainingSection: View {
+    @AppStorage(DailyTraining.learningCountKey) private var learningCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.masteredCountKey) private var masteredCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.levelsKey) private var levelsText = DailyTraining.encodeLevels(DailyTraining.allLevels)
+    private enum Field { case learning, mastered }
+    @FocusState private var focus: Field?
+    let onSave: () -> Void
+
+    private var levels: [String] { DailyTraining.decodeLevels(levelsText) }
+
+    var body: some View {
+        Section {
+            LabeledContent("Neue Wörter") {
+                countField($learningCount, other: masteredCount, field: .learning)
+            }
+            LabeledContent("Gemeisterte Wörter") {
+                countField($masteredCount, other: learningCount, field: .mastered)
+            }
+            LabeledContent("Niveau") {
+                HStack(spacing: 8) {
+                    ForEach(DailyTraining.allLevels, id: \.self) { level in
+                        levelToggle(level)
+                    }
+                }
+            }
+            Button {
+                save()
+            } label: {
+                Label("Speichern", systemImage: "checkmark.circle.fill")
+            }
+        } header: {
+            Text("Tagestraining")
+        } footer: {
+            Text("Wie viele noch nicht gemeisterte und wie viele gemeisterte Wörter pro Tag geübt werden, und aus welchen Niveaus. Die Summe der Wörter muss größer als 0 sein, und mindestens ein Niveau bleibt aktiv. Eine Änderung wählt die Wörter von heute neu aus.")
+        }
+        .toolbar {
+            // The number pad has no return key, so offer a button above the keyboard.
+            ToolbarItemGroup(placement: .keyboard) {
+                // Only for these two fields, not for the server address / token fields.
+                if focus != nil {
+                    Spacer()
+                    Button("Speichern") { save() }
+                        .fontWeight(.semibold)
+                }
+            }
+        }
+    }
+
+    /// Values are stored as they change; this closes the keyboard (committing the typed number) and goes home.
+    private func save() {
+        focus = nil
+        Task { @MainActor in onSave() }
+    }
+
+    /// `other` is the second count: together they must stay above 0.
+    private func countField(_ value: Binding<Int>, other: Int, field: Field) -> some View {
+        TextField("0", value: value, format: .number)
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.trailing)
+            .monospacedDigit()
+            .frame(width: 80)
+            .focused($focus, equals: field)
+            .onChange(of: value.wrappedValue) { _, new in
+                // No negatives, and never both counts at 0.
+                let minimum = other == 0 ? 1 : 0
+                let clamped = max(new, minimum)
+                if clamped != new { value.wrappedValue = clamped }
+            }
+    }
+
+    private func levelToggle(_ level: String) -> some View {
+        let isOn = levels.contains(level)
+        return Button {
+            var updated = levels
+            if isOn {
+                // Never allow an empty selection.
+                guard updated.count > 1 else { return }
+                updated.removeAll { $0 == level }
+            } else {
+                updated.append(level)
+            }
+            levelsText = DailyTraining.encodeLevels(updated)
+        } label: {
+            Label(level, systemImage: isOn ? "checkmark.square.fill" : "square")
+                .labelStyle(.titleAndIcon)
+                .font(.subheadline.weight(.semibold))
+        }
+        .buttonStyle(.bordered)
+        .tint(isOn ? .accentColor : .secondary)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
