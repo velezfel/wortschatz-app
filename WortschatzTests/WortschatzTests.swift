@@ -430,7 +430,20 @@ struct ConjugationTests {
 }
 
 @MainActor
-struct PluralHintAndDailyTrainingTests {
+final class PluralHintAndDailyTrainingTests {
+    /// Throwaway defaults for each test (Swift Testing makes a new instance per test); deleted in deinit
+    /// so test runs don't leave a plist behind for every run.
+    private let suiteName = "DailyTests-\(UUID().uuidString)"
+    private let defaults: UserDefaults
+
+    init() throws {
+        defaults = try #require(UserDefaults(suiteName: suiteName))
+    }
+
+    deinit {
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
     @Test func pluralHintIsOfferedOnlyBeforeTheFourthTry() {
         let word = Word(record: WordRecord(lemma: "Haus", article: "das"), sortIndex: 0)
         for streak in 0...2 {
@@ -479,7 +492,6 @@ struct PluralHintAndDailyTrainingTests {
     }
 
     @Test func changingTheSettingsLaterKeepsTodaysWords() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         let words = (0..<50).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
         for word in words.prefix(20) { word.status = .gemeistert }
@@ -523,7 +535,6 @@ struct PluralHintAndDailyTrainingTests {
     }
 
     @Test func dailySettingsDefaultToFiftyOneDayAllLevelsAndAreClamped() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         #expect(DailyTraining.config(defaults: defaults) == .default)
         #expect(DailyTraining.config(defaults: defaults).reviewAfterDays == 1)
         defaults.set(20, forKey: DailyTraining.learningCountKey)
@@ -532,19 +543,18 @@ struct PluralHintAndDailyTrainingTests {
         let config = DailyTraining.config(defaults: defaults)
         #expect(config.learningCount == 20)
         #expect(config.reviewAfterDays == 3)
+        #expect(config.levels == ["A1", "B1"])
         // Negative numbers become 0 (0 new words is allowed; 0 review days = every day).
         defaults.set(-3, forKey: DailyTraining.learningCountKey)
         defaults.set(-1, forKey: DailyTraining.reviewAfterDaysKey)
         #expect(DailyTraining.config(defaults: defaults).learningCount == 0)
         #expect(DailyTraining.config(defaults: defaults).reviewAfterDays == 0)
-        #expect(config.levels == ["A1", "B1"])
         // No valid level falls back to all of them.
         defaults.set("", forKey: DailyTraining.levelsKey)
         #expect(DailyTraining.config(defaults: defaults).levels == DailyTraining.allLevels)
     }
 
     @Test func dailySelectionOnlyUsesTheChosenLevels() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         let levels = ["A1", "A2", "B1"]
         let words = (0..<90).map { i in
@@ -558,19 +568,21 @@ struct PluralHintAndDailyTrainingTests {
         #expect(chosen.allSatisfy { $0.level == "A1" || $0.level == "B1" })
     }
 
-    @Test func changingTheSettingsReselectsTodaysWords() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+    @Test func loweringTheNewWordsCountTrimsTodaysWords() throws {
         let log = PracticeLog(defaults: defaults)
         let words = (0..<200).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
         for word in words.prefix(100) { word.status = .gemeistert }
         // Mastered, never practised: all 100 are due, plus 50 new ones.
-        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 150)
+        let first = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(first.count == 150)
         defaults.set(10, forKey: DailyTraining.learningCountKey)
-        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 110)
+        let second = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(second.count == 110)
+        // Nothing is re-drawn: the 10 new words and the reviews all come from today's first list.
+        #expect(Set(second).isSubset(of: Set(first)))
     }
 
     @Test func dailySelectionLeavesOutMasteredWordsThatAreNotDue() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         let words = (0..<20).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
         for word in words { word.status = .gemeistert }
@@ -582,7 +594,6 @@ struct PluralHintAndDailyTrainingTests {
     }
 
     @Test func dailySelectionStaysTheSameDuringTheDay() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         let words = (0..<200).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
         for word in words.prefix(100) { word.status = .gemeistert }
@@ -590,10 +601,14 @@ struct PluralHintAndDailyTrainingTests {
         let second = DailyTraining.keys(words: words, log: log, defaults: defaults)
         #expect(first.count == 150)
         #expect(first == second)
-        // Next day: a new selection is allowed.
-        let tomorrow = Date.now.addingTimeInterval(86_400 * 2)
+        // Next day: a new selection is made and saved for that day (not today's one reused).
+        let tomorrow = try #require(log.calendar.date(byAdding: .day, value: 1, to: .now))
         let other = DailyTraining.keys(for: tomorrow, words: words, log: log, defaults: defaults)
         #expect(other.count == 150)
+        let stored = try #require(defaults.data(forKey: DailyTraining.storageKey)
+            .flatMap { try? JSONDecoder().decode(DailyTraining.Selection.self, from: $0) })
+        #expect(stored.day == log.dayKey(tomorrow))
+        #expect(stored.keys == other)
     }
 
     @Test func trainingIsCompleteWhenAllAreMastered() {
@@ -605,7 +620,6 @@ struct PluralHintAndDailyTrainingTests {
     }
 
     @Test func calendarMarksTheStarPerDay() throws {
-        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         #expect(!log.trainingDone(on: .now))
         // Only the first call of the day reports a change (it triggers the celebration).
