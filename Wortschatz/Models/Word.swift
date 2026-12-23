@@ -75,6 +75,10 @@ final class Word {
     var progressUpdatedAt: Date? = nil
     var conjugationUpdatedAt: Date? = nil
 
+    /// When the word last reached the mastered status (nil if never, or after a later mistake).
+    /// Local only for now (not part of the cloud backup); words mastered before this existed stay nil.
+    var masteredAt: Date? = nil
+
     init(record: WordRecord, sortIndex: Int) {
         key = record.key
         lemma = record.lemma
@@ -146,11 +150,17 @@ final class Word {
         if countsAsCorrect {
             correctCount += 1
             streak += 1
-            status = streak >= Word.masteryStreak ? .gemeistert : .lernend
+            if streak >= Word.masteryStreak {
+                if status != .gemeistert { masteredAt = date }
+                status = .gemeistert
+            } else {
+                status = .lernend
+            }
         } else {
             wrongCount += 1
             streak = 0
             status = .lernend
+            masteredAt = nil
         }
         progressUpdatedAt = .now
     }

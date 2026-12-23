@@ -1,3 +1,5 @@
+import Charts
+import SwiftData
 import SwiftUI
 
 /// „Kalender“: practiced minutes per day, coloured by the daily goal, with a star for a completed Tagestraining.
@@ -5,6 +7,7 @@ struct PracticeCalendarView: View {
     @Environment(\.sessionTimer) private var sessionTimer
     /// Any date inside the month on screen.
     @State private var month = Date.now
+    @Query(filter: #Predicate<Word> { $0.inCurrentList }) private var words: [Word]
 
     var body: some View {
         NavigationStack {
@@ -12,7 +15,8 @@ struct PracticeCalendarView: View {
                 if let timer = sessionTimer {
                     // Refreshes so today's minutes and the day change stay current.
                     TimelineView(.periodic(from: .now, by: 30)) { context in
-                        CalendarContent(timer: timer, log: timer.log, month: $month, now: context.date)
+                        CalendarContent(timer: timer, log: timer.log, month: $month, now: context.date,
+                                        masteredNow: words.filter(\.isMastered).count)
                     }
                     .padding()
                 } else {
@@ -31,6 +35,8 @@ private struct CalendarContent: View {
     let log: PracticeLog
     @Binding var month: Date
     let now: Date
+    /// Mastered words right now (the value for today in the chart).
+    let masteredNow: Int
 
     /// Same days as the log, weeks starting on Monday.
     private var calendar: Calendar {
@@ -75,6 +81,7 @@ private struct CalendarContent: View {
 
             todayCard
             legend
+            masteredChart
         }
     }
 
@@ -155,6 +162,55 @@ private struct CalendarContent: View {
             }
             ProgressView(value: Double(min(done, goal)), total: Double(max(goal, 1)))
                 .tint(reached ? Genus.das.color : Genus.die.color)
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+    }
+
+    // MARK: Mastered chart
+
+    /// One point per day of the month on screen, up to today.
+    private var masteredPoints: [(date: Date, total: Int)] {
+        guard let interval = calendar.dateInterval(of: .month, for: month),
+              let lastOfMonth = calendar.date(byAdding: .day, value: -1, to: interval.end) else { return [] }
+        let end = min(lastOfMonth, calendar.startOfDay(for: now))
+        guard end >= interval.start else { return [] }
+        return log.masteredSeries(from: interval.start, to: end, todayTotal: masteredNow, now: now)
+    }
+
+    private var masteredChart: some View {
+        let points = masteredPoints
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Gemeisterte Wörter", systemImage: "chart.line.uptrend.xyaxis")
+                .font(.headline)
+            if points.isEmpty {
+                Text("Keine Daten für diesen Monat.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Chart(points, id: \.date) { point in
+                    LineMark(x: .value("Tag", point.date, unit: .day),
+                             y: .value("Gemeistert", point.total))
+                        .foregroundStyle(Genus.das.color)
+                        .interpolationMethod(.monotone)
+                    PointMark(x: .value("Tag", point.date, unit: .day),
+                              y: .value("Gemeistert", point.total))
+                        .foregroundStyle(Genus.das.color)
+                        .symbolSize(points.count > 15 ? 14 : 30)
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.day())
+                    }
+                }
+                .frame(height: 180)
+                .accessibilityLabel("Gemeisterte Wörter pro Tag, aktuell \(points.last?.total ?? 0)")
+            }
         }
         .padding(16)
         .background(

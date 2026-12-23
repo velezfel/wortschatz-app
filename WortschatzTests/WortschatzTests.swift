@@ -176,6 +176,57 @@ struct WordImporterTests {
 }
 
 @MainActor
+struct ProgressCountsTests {
+    private func word(_ lemma: String, level: String, topic: String = "", wortart: String = "") -> Word {
+        let word = Word(record: WordRecord(lemma: lemma, article: "der", level: level), sortIndex: 0)
+        word.topic = topic
+        word.wortart = wortart
+        return word
+    }
+
+    @Test func countsStatusesAndErrorsInOnePass() {
+        let mastered = word("A", level: "A1")
+        for _ in 0..<Word.masteryStreak { mastered.record(correct: true) }
+        let learningWithError = word("B", level: "A1")
+        learningWithError.record(correct: false)
+        let fresh = word("C", level: "B1")
+
+        let counts = ProgressCounts([mastered, learningWithError, fresh])
+        #expect(counts == {
+            var expected = ProgressCounts()
+            expected.total = 3
+            expected.mastered = 1
+            expected.learning = 1
+            expected.new = 1
+            expected.withErrors = 1
+            return expected
+        }())
+        #expect(!counts.allMastered)
+        #expect(ProgressCounts([mastered]).allMastered)
+        #expect(!ProgressCounts([Word]()).allMastered)
+    }
+
+    @Test func overviewGroupsByLevelTopicAndWortart() {
+        let words = [
+            word("A", level: "A1", topic: "Essen", wortart: "Nomen"),
+            word("B", level: "A1", topic: "Essen"),
+            word("C", level: "B1", topic: "", wortart: "Nomen"),
+            word("D", level: "A2", topic: "Arbeit"),
+        ]
+        let overview = ProgressOverview(words)
+        #expect(overview.all.total == 4)
+        #expect(overview.level("A1").total == 2)
+        #expect(overview.level("B1").total == 1)
+        #expect(overview.level("C1").total == 0)
+        // Empty topics and Wortart values are left out.
+        #expect(overview.topics == ["Arbeit", "Essen"])
+        #expect(overview.topic("Essen").total == 2)
+        #expect(Set(overview.byWortart.keys) == ["Nomen"])
+        #expect(overview.wortart("Nomen").total == 2)
+    }
+}
+
+@MainActor
 struct WordProgressTests {
     @Test func masteryAfterStreakAndResetOnError() {
         let word = Word(record: WordRecord(lemma: "Haus", article: "das"), sortIndex: 0)
@@ -393,44 +444,65 @@ struct PluralHintAndDailyTrainingTests {
         #expect(!word.allowsPluralHint)
     }
 
-    @Test func dailySelectionTakesUpToFiftyOfEachGroup() {
+    @Test func dailySelectionTakesUpToFiftyNewAndAllDueWords() {
         var rng = SplitMix64(state: 7)
         let learning = (0..<80).map { "l\($0)|der" }
-        let mastered = (0..<30).map { "m\($0)|die" }
-        let keys = DailyTraining.select(learning: learning, mastered: mastered, using: &rng)
-        #expect(keys.count == 80)
+        let due = (0..<70).map { "m\($0)|die" }
+        let keys = DailyTraining.select(learning: learning, due: due, using: &rng)
         #expect(keys.filter { $0.hasPrefix("l") }.count == 50)
-        #expect(keys.filter { $0.hasPrefix("m") }.count == 30)
+        // No cap on the due mastered words.
+        #expect(keys.filter { $0.hasPrefix("m") }.count == 70)
         #expect(Set(keys).count == keys.count)
     }
 
-    @Test func dailySelectionHonoursCustomCounts() {
+    @Test func dailySelectionHonoursTheNewWordsCount() {
         var rng = SplitMix64(state: 7)
         let learning = (0..<80).map { "l\($0)|der" }
-        let mastered = (0..<30).map { "m\($0)|die" }
-        let keys = DailyTraining.select(learning: learning, mastered: mastered,
-                                        learningCount: 10, masteredCount: 5, using: &rng)
+        let due = (0..<30).map { "m\($0)|die" }
+        let keys = DailyTraining.select(learning: learning, due: due, learningCount: 10, using: &rng)
         #expect(keys.filter { $0.hasPrefix("l") }.count == 10)
-        #expect(keys.filter { $0.hasPrefix("m") }.count == 5)
+        #expect(keys.filter { $0.hasPrefix("m") }.count == 30)
     }
 
-    @Test func dailySettingsDefaultToFiftyAllLevelsAndAreClamped() throws {
+    @Test func wordIsDueAfterMoreThanTheChosenDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 8)))
+        // Seen late in the evening N days ago: only calendar days count, not hours.
+        func seen(daysAgo: Int) -> Date {
+            let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+            return calendar.date(bySettingHour: 23, minute: 30, second: 0, of: day) ?? day
+        }
+        func due(_ daysAgo: Int, after: Int) -> Bool {
+            DailyTraining.isDue(lastSeen: seen(daysAgo: daysAgo), afterDays: after, today: today, calendar: calendar)
+        }
+        // 0 = every day: seen today is done, seen yesterday is due.
+        #expect(!due(0, after: 0))
+        #expect(due(1, after: 0))
+        // 1 = at most one whole day without review: yesterday is fine, two days ago is due.
+        #expect(!due(1, after: 1))
+        #expect(due(2, after: 1))
+        #expect(!due(3, after: 3))
+        #expect(due(4, after: 3))
+        // Never practised since mastering: always due.
+        #expect(DailyTraining.isDue(lastSeen: nil, afterDays: 30, today: today, calendar: calendar))
+    }
+
+    @Test func dailySettingsDefaultToFiftyOneDayAllLevelsAndAreClamped() throws {
         let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         #expect(DailyTraining.config(defaults: defaults) == .default)
+        #expect(DailyTraining.config(defaults: defaults).reviewAfterDays == 1)
         defaults.set(20, forKey: DailyTraining.learningCountKey)
-        defaults.set(5_000, forKey: DailyTraining.masteredCountKey)
+        defaults.set(3, forKey: DailyTraining.reviewAfterDaysKey)
         defaults.set("B1,A1", forKey: DailyTraining.levelsKey)
         let config = DailyTraining.config(defaults: defaults)
         #expect(config.learningCount == 20)
-        #expect(config.masteredCount == 5_000) // no upper limit
-        // Negative counts become 0; both at 0 falls back to the defaults.
+        #expect(config.reviewAfterDays == 3)
+        // Negative numbers become 0 (0 new words is allowed; 0 review days = every day).
         defaults.set(-3, forKey: DailyTraining.learningCountKey)
-        defaults.set(0, forKey: DailyTraining.masteredCountKey)
-        #expect(DailyTraining.config(defaults: defaults).learningCount == DailyTraining.defaultCount)
-        #expect(DailyTraining.config(defaults: defaults).masteredCount == DailyTraining.defaultCount)
-        defaults.set(0, forKey: DailyTraining.learningCountKey)
-        defaults.set(7, forKey: DailyTraining.masteredCountKey)
+        defaults.set(-1, forKey: DailyTraining.reviewAfterDaysKey)
         #expect(DailyTraining.config(defaults: defaults).learningCount == 0)
+        #expect(DailyTraining.config(defaults: defaults).reviewAfterDays == 0)
         #expect(config.levels == ["A1", "B1"])
         // No valid level falls back to all of them.
         defaults.set("", forKey: DailyTraining.levelsKey)
@@ -446,7 +518,6 @@ struct PluralHintAndDailyTrainingTests {
         }
         defaults.set("A1,B1", forKey: DailyTraining.levelsKey)
         defaults.set(11, forKey: DailyTraining.learningCountKey)
-        defaults.set(0, forKey: DailyTraining.masteredCountKey)
         let keys = DailyTraining.keys(words: words, log: log, defaults: defaults)
         #expect(keys.count == 11)
         let chosen = words.filter { keys.contains($0.key) }
@@ -458,10 +529,22 @@ struct PluralHintAndDailyTrainingTests {
         let log = PracticeLog(defaults: defaults)
         let words = (0..<200).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
         for word in words.prefix(100) { word.status = .gemeistert }
-        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 100)
+        // Mastered, never practised: all 100 are due, plus 50 new ones.
+        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 150)
         defaults.set(10, forKey: DailyTraining.learningCountKey)
-        defaults.set(5, forKey: DailyTraining.masteredCountKey)
-        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 15)
+        #expect(DailyTraining.keys(words: words, log: log, defaults: defaults).count == 110)
+    }
+
+    @Test func dailySelectionLeavesOutMasteredWordsThatAreNotDue() throws {
+        let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
+        let log = PracticeLog(defaults: defaults)
+        let words = (0..<20).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
+        for word in words { word.status = .gemeistert }
+        // Practised today: not due with the default of 1 day.
+        for word in words.prefix(15) { word.lastSeen = .now }
+        defaults.set(0, forKey: DailyTraining.learningCountKey)
+        let keys = DailyTraining.keys(words: words, log: log, defaults: defaults)
+        #expect(Set(keys) == Set(words.suffix(5).map(\.key)))
     }
 
     @Test func dailySelectionStaysTheSameDuringTheDay() throws {
@@ -471,12 +554,12 @@ struct PluralHintAndDailyTrainingTests {
         for word in words.prefix(100) { word.status = .gemeistert }
         let first = DailyTraining.keys(words: words, log: log, defaults: defaults)
         let second = DailyTraining.keys(words: words, log: log, defaults: defaults)
-        #expect(first.count == 100)
+        #expect(first.count == 150)
         #expect(first == second)
         // Next day: a new selection is allowed.
         let tomorrow = Date.now.addingTimeInterval(86_400 * 2)
         let other = DailyTraining.keys(for: tomorrow, words: words, log: log, defaults: defaults)
-        #expect(other.count == 100)
+        #expect(other.count == 150)
     }
 
     @Test func trainingIsCompleteWhenAllAreMastered() {
@@ -491,7 +574,9 @@ struct PluralHintAndDailyTrainingTests {
         let defaults = try #require(UserDefaults(suiteName: "DailyTests-\(UUID().uuidString)"))
         let log = PracticeLog(defaults: defaults)
         #expect(!log.trainingDone(on: .now))
-        log.markTrainingDone(on: .now)
+        // Only the first call of the day reports a change (it triggers the celebration).
+        #expect(log.markTrainingDone(on: .now))
+        #expect(!log.markTrainingDone(on: .now))
         #expect(log.trainingDone(on: .now))
         #expect(PracticeLog(defaults: defaults).trainingDone(on: .now))
     }
@@ -499,12 +584,12 @@ struct PluralHintAndDailyTrainingTests {
 
 @MainActor
 struct GenusRuleTests {
-    private func rule(_ lemma: String, plural: String = "") -> String? {
-        GenusRuleService.rule(forLemma: lemma, plural: plural)?.id
+    private func rule(_ lemma: String, plural: String = "", article: String = "") -> String? {
+        GenusRuleService.rule(forLemma: lemma, plural: plural, article: article)?.id
     }
 
     @Test func rulesLoadFromBundle() {
-        #expect(GenusRuleService.rules.count == 27)
+        #expect(GenusRuleService.rules.count == 42)
     }
 
     @Test func suffixRules() {
@@ -518,7 +603,19 @@ struct GenusRuleTests {
         #expect(rule("Kuchen") == nil)
         #expect(rule("Dokument") == "ment")
         #expect(rule("Lehrerin", plural: "Lehrerinnen") == "in")
-        #expect(rule("Wein", plural: "Weine") == nil)
+        #expect(rule("Wein", plural: "Weine") == "thema_alkohol")
+    }
+
+    @Test func topicRules() {
+        let bier = GenusRuleService.rule(forLemma: "Bier", plural: "Biere")
+        #expect(bier?.id == "thema_alkohol")
+        #expect(bier?.genus == "der") // das Bier is an exception
+        #expect(rule("Winter") == "thema_jahreszeiten")
+        #expect(rule("Frühling") == "thema_jahreszeiten")
+        #expect(rule("Apfel") == "thema_obst")
+        #expect(rule("Orange", article: "die") == "thema_obst")
+        #expect(rule("Orange", article: "das") == "thema_farben")
+        #expect(rule("Zimmer") == "er")
     }
 
     /// Exceptions still match their rule, so the card can warn that the gender differs.

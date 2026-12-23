@@ -65,10 +65,9 @@ private struct GoalSection: View {
 
 private struct DailyTrainingSection: View {
     @AppStorage(DailyTraining.learningCountKey) private var learningCount = DailyTraining.defaultCount
-    @AppStorage(DailyTraining.masteredCountKey) private var masteredCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.reviewAfterDaysKey) private var reviewAfterDays = DailyTraining.defaultReviewAfterDays
     @AppStorage(DailyTraining.levelsKey) private var levelsText = DailyTraining.encodeLevels(DailyTraining.allLevels)
-    private enum Field { case learning, mastered }
-    @FocusState private var focus: Field?
+    @FocusState private var learningFocused: Bool
     let onSave: () -> Void
 
     private var levels: [String] { DailyTraining.decodeLevels(levelsText) }
@@ -76,10 +75,13 @@ private struct DailyTrainingSection: View {
     var body: some View {
         Section {
             LabeledContent("Neue Wörter") {
-                countField($learningCount, other: masteredCount, field: .learning)
+                countField($learningCount)
             }
-            LabeledContent("Gemeisterte Wörter") {
-                countField($masteredCount, other: learningCount, field: .mastered)
+            Stepper(value: $reviewAfterDays, in: DailyTraining.reviewAfterDaysRange) {
+                LabeledContent("Wiederholen nach Tagen") {
+                    Text("\(reviewAfterDays)")
+                        .monospacedDigit()
+                }
             }
             LabeledContent("Niveau") {
                 HStack(spacing: 8) {
@@ -96,13 +98,13 @@ private struct DailyTrainingSection: View {
         } header: {
             Text("Tagestraining")
         } footer: {
-            Text("Wie viele noch nicht gemeisterte und wie viele gemeisterte Wörter pro Tag geübt werden, und aus welchen Niveaus. Die Summe der Wörter muss größer als 0 sein, und mindestens ein Niveau bleibt aktiv. Eine Änderung wählt die Wörter von heute neu aus.")
+            Text("Neue Wörter: wie viele noch nicht gemeisterte Wörter pro Tag dazukommen. Wiederholen nach Tagen: ein gemeistertes Wort kommt wieder ins Training, sobald mehr als so viele Tage vergangen sind, seit du es geübt hast (0 = jeden Tag, 1 = höchstens ein Tag Pause). Je mehr Wörter du gemeistert hast, desto höher solltest du diese Zahl wählen, sonst wird das Tagestraining sehr lang. Mindestens ein Niveau bleibt aktiv. Eine Änderung wählt die Wörter von heute neu aus.")
         }
         .toolbar {
             // The number pad has no return key, so offer a button above the keyboard.
             ToolbarItemGroup(placement: .keyboard) {
-                // Only for these two fields, not for the server address / token fields.
-                if focus != nil {
+                // Only for this field, not for the server address / token fields.
+                if learningFocused {
                     Spacer()
                     Button("Speichern") { save() }
                         .fontWeight(.semibold)
@@ -113,23 +115,20 @@ private struct DailyTrainingSection: View {
 
     /// Values are stored as they change; this closes the keyboard (committing the typed number) and goes home.
     private func save() {
-        focus = nil
+        learningFocused = false
         Task { @MainActor in onSave() }
     }
 
-    /// `other` is the second count: together they must stay above 0.
-    private func countField(_ value: Binding<Int>, other: Int, field: Field) -> some View {
+    private func countField(_ value: Binding<Int>) -> some View {
         TextField("0", value: value, format: .number)
             .keyboardType(.numberPad)
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
             .frame(width: 80)
-            .focused($focus, equals: field)
+            .focused($learningFocused)
             .onChange(of: value.wrappedValue) { _, new in
-                // No negatives, and never both counts at 0.
-                let minimum = other == 0 ? 1 : 0
-                let clamped = max(new, minimum)
-                if clamped != new { value.wrappedValue = clamped }
+                // No negatives.
+                if new < 0 { value.wrappedValue = 0 }
             }
     }
 

@@ -17,6 +17,8 @@ final class PracticeLog {
         /// Goal in force when this day was practiced, so changing the goal doesn't recolor the past.
         var goalMinutes: Int
         var trainingDone = false
+        /// Total mastered words after the last answer of that day (nil on days before this was tracked).
+        var masteredTotal: Int?
     }
 
     /// Keyed by `dayKey` ("yyyy-MM-dd" in the user's calendar).
@@ -92,13 +94,50 @@ final class PracticeLog {
         }
     }
 
-    func markTrainingDone(on date: Date) {
+    /// Saves the total number of mastered words for the day that contains `date`.
+    func recordMastered(total: Int, on date: Date) {
         let key = dayKey(date)
         var entry = days[key] ?? DayEntry(goalMinutes: goalMinutes)
-        guard !entry.trainingDone else { return }
+        guard entry.masteredTotal != total else { return }
+        entry.masteredTotal = total
+        days[key] = entry
+        save()
+    }
+
+    /// Mastered total per day from `start` to `end` (inclusive). A day without its own value keeps the
+    /// last known one; days before the first value are left out. `todayTotal` overrides the day of `now`.
+    func masteredSeries(from start: Date, to end: Date, todayTotal: Int, now: Date = .now) -> [(date: Date, total: Int)] {
+        var last: Int?
+        // Last value before the range, so the line starts at the right height.
+        let startKey = dayKey(start)
+        last = days.filter { $0.key < startKey }.max { $0.key < $1.key }?.value.masteredTotal
+        var result: [(date: Date, total: Int)] = []
+        var day = calendar.startOfDay(for: start)
+        let lastDay = calendar.startOfDay(for: end)
+        while day <= lastDay {
+            if calendar.isDate(day, inSameDayAs: now) {
+                last = todayTotal
+            } else if let saved = days[dayKey(day)]?.masteredTotal {
+                last = saved
+            }
+            if let last { result.append((day, last)) }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return result
+    }
+
+    /// Marks the day's Tagestraining as done. Returns true only the first time that day,
+    /// so the celebration is shown once and not on every later answer.
+    @discardableResult
+    func markTrainingDone(on date: Date) -> Bool {
+        let key = dayKey(date)
+        var entry = days[key] ?? DayEntry(goalMinutes: goalMinutes)
+        guard !entry.trainingDone else { return false }
         entry.trainingDone = true
         days[key] = entry
         save()
+        return true
     }
 
     private func save() {

@@ -101,4 +101,19 @@ struct SessionTimerTests {
         #expect(SessionTimer.format(3599) == "59:59")
         #expect(SessionTimer.format(3661) == "1:01:01")
     }
+
+    @Test func masteredSeriesCarriesValuesForwardAndUsesLiveTotalToday() {
+        let log = makeLog()
+        let day1 = t0
+        let day3 = t0.addingTimeInterval(2 * 86_400)
+        let day4 = t0.addingTimeInterval(3 * 86_400)
+        log.recordMastered(total: 4, on: day1)
+        log.recordMastered(total: 7, on: day3)
+        // day2 has no value of its own (carries 4); day4 is "today" and uses the live total.
+        let series = log.masteredSeries(from: day1, to: day4, todayTotal: 9, now: day4)
+        #expect(series.map(\.total) == [4, 4, 7, 9])
+        // Days before the first value are left out.
+        let early = log.masteredSeries(from: day1.addingTimeInterval(-86_400), to: day1, todayTotal: 0, now: day4)
+        #expect(early.map(\.total) == [4])
+    }
 }

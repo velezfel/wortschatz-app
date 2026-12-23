@@ -1,15 +1,22 @@
 import Foundation
 
-/// Tagestraining: N words not mastered yet + M mastered words, limited to the chosen levels
-/// (all set in Einstellungen; default 50 + 50, A1/A2/B1), chosen at random once per day.
-/// The choice is saved, so the same words come back whenever the mode is opened that day.
+/// Tagestraining: N words not mastered yet (chosen at random) + every mastered word that is due
+/// for review, limited to the chosen levels (all set in Einstellungen; default 50 new, review after
+/// 1 day, A1/A2/B1). Chosen once per day: the choice is saved, so the same words come back
+/// whenever the mode is opened that day.
+/// A mastered word is due when more than `reviewAfterDays` calendar days have passed since it was
+/// last practised (0 = every day, 1 = at most one whole day without review, ...); words never
+/// practised since mastering (no `lastSeen`) are always due. There is no cap on due words.
 /// Achieved when every word of the day's selection is mastered (the new ones mastered,
 /// the already mastered ones kept); that day gets a yellow star in the calendar.
 enum DailyTraining {
     static let defaultCount = 50
+    static let defaultReviewAfterDays = 1
+    /// Upper limit offered in Einstellungen for `reviewAfterDays`.
+    static let reviewAfterDaysRange = 0...30
     static let allLevels = ["A1", "A2", "B1"]
     static let learningCountKey = "dailyLearningCount"
-    static let masteredCountKey = "dailyMasteredCount"
+    static let reviewAfterDaysKey = "dailyReviewAfterDays"
     /// Chosen levels, stored as a comma-separated string (e.g. "A1,B1") so it works with @AppStorage.
     static let levelsKey = "dailyLevels"
     static let storageKey = "dailyTraining"
@@ -17,10 +24,12 @@ enum DailyTraining {
     /// The user's settings; also saved with each day's selection to detect changes.
     struct Config: Codable, Equatable {
         var learningCount: Int
-        var masteredCount: Int
+        var reviewAfterDays: Int
         var levels: [String]
 
-        static let `default` = Config(learningCount: defaultCount, masteredCount: defaultCount, levels: allLevels)
+        static let `default` = Config(learningCount: defaultCount,
+                                      reviewAfterDays: defaultReviewAfterDays,
+                                      levels: allLevels)
     }
 
     struct Selection: Codable, Equatable {
@@ -30,20 +39,26 @@ enum DailyTraining {
         var config: Config?
     }
 
-    /// Current settings, made valid: counts are never negative, they never add up to 0
-    /// (falls back to the default 50 + 50) and at least one level is active.
+    /// Current settings, made valid: the numbers are never negative and at least one level is active.
     static func config(defaults: UserDefaults = .standard) -> Config {
-        func count(_ key: String) -> Int {
-            guard defaults.object(forKey: key) != nil else { return defaultCount }
+        func number(_ key: String, default fallback: Int) -> Int {
+            guard defaults.object(forKey: key) != nil else { return fallback }
             return max(defaults.integer(forKey: key), 0)
         }
         let levels = decodeLevels(defaults.string(forKey: levelsKey) ?? "")
-        let learning = count(learningCountKey)
-        let mastered = count(masteredCountKey)
-        if learning + mastered == 0 { return Config(learningCount: defaultCount, masteredCount: defaultCount,
-                                                    levels: levels.isEmpty ? allLevels : levels) }
-        return Config(learningCount: learning, masteredCount: mastered,
+        return Config(learningCount: number(learningCountKey, default: defaultCount),
+                      reviewAfterDays: number(reviewAfterDaysKey, default: defaultReviewAfterDays),
                       levels: levels.isEmpty ? allLevels : levels)
+    }
+
+    /// True when a mastered word must be practised today: more than `afterDays` calendar days
+    /// since it was last seen (by calendar day, so the time of day does not matter).
+    static func isDue(lastSeen: Date?, afterDays: Int, today: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard let lastSeen else { return true }
+        let days = calendar.dateComponents([.day],
+                                           from: calendar.startOfDay(for: lastSeen),
+                                           to: calendar.startOfDay(for: today)).day ?? 0
+        return days > afterDays
     }
 
     static func decodeLevels(_ text: String) -> [String] {
@@ -71,10 +86,14 @@ enum DailyTraining {
         }
         let pool = words.filter { config.levels.contains($0.level) }
         var rng = SystemRandomNumberGenerator()
+        // Mastered words that are due, the ones left unreviewed longest first.
+        let due = pool
+            .filter { $0.isMastered && isDue(lastSeen: $0.lastSeen, afterDays: config.reviewAfterDays,
+                                             today: date, calendar: log.calendar) }
+            .sorted { ($0.lastSeen ?? .distantPast) < ($1.lastSeen ?? .distantPast) }
         let keys = select(learning: pool.filter { !$0.isMastered }.map(\.key),
-                          mastered: pool.filter(\.isMastered).map(\.key),
+                          due: due.map(\.key),
                           learningCount: config.learningCount,
-                          masteredCount: config.masteredCount,
                           using: &rng)
         // Nothing to save before the word list is imported.
         if !keys.isEmpty, let data = try? JSONEncoder().encode(Selection(day: day, keys: keys, config: config)) {
@@ -83,13 +102,11 @@ enum DailyTraining {
         return keys
     }
 
-    /// Up to the requested number of each group, at random (fewer when a group is smaller).
-    static func select<R: RandomNumberGenerator>(learning: [String], mastered: [String],
+    /// Up to `learningCount` not-mastered words at random, plus ALL the due mastered words (no cap).
+    static func select<R: RandomNumberGenerator>(learning: [String], due: [String],
                                                  learningCount: Int = defaultCount,
-                                                 masteredCount: Int = defaultCount,
                                                  using rng: inout R) -> [String] {
-        Array(learning.shuffled(using: &rng).prefix(learningCount))
-            + Array(mastered.shuffled(using: &rng).prefix(masteredCount))
+        Array(learning.shuffled(using: &rng).prefix(learningCount)) + due
     }
 
     /// True when every selected word still in the list is mastered.

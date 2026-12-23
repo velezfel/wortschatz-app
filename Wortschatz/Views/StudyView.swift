@@ -17,7 +17,7 @@ struct StudyView: View {
     @State private var pluralInput = ""
     @State private var showPluralHint = false
     @State private var nounResult: NounCheck?
-    @FocusState private var pluralFocused: Bool
+    @State private var pluralFocused = false
 
     // Verb hint and conjugation sheet
     @State private var showPrepositionHint = false
@@ -29,22 +29,36 @@ struct StudyView: View {
 
     /// Tagestraining only: the day's fixed selection, loaded on appear.
     @State private var dailyKeys: Set<String>?
+    /// Tagestraining only: shows the celebration the moment the day's training is completed.
+    @State private var showCelebration = false
+
+    @Environment(\.dismiss) private var dismiss
 
     private var isDailyMode: Bool {
         if case .daily = mode { true } else { false }
     }
 
-    private var words: [Word] {
-        if isDailyMode {
-            guard let dailyKeys else { return [] }
-            return allWords.filter { dailyKeys.contains($0.key) }
-        }
-        return allWords.filter(mode.includes)
-    }
+    // Cached derived data: filtering ~3000 SwiftData objects in `body` made every
+    // keystroke and tap slow, so these are rebuilt only on appear and after each answer.
 
+    /// This mode's words.
+    @State private var words: [Word] = []
+    /// Progress of `words`, for the session bar.
+    @State private var counts = ProgressCounts()
     /// Lemmas shared by several entries (computed over the whole list, not just this mode's words).
-    private var ambiguousLemmas: Set<String> {
-        Word.ambiguousLemmas(in: allWords)
+    @State private var ambiguousLemmas: Set<String> = []
+
+    private func refreshWords() {
+        if isDailyMode {
+            if let dailyKeys {
+                words = allWords.filter { dailyKeys.contains($0.key) }
+            } else {
+                words = []
+            }
+        } else {
+            words = allWords.filter(mode.includes)
+        }
+        counts = ProgressCounts(words)
     }
 
     /// In topic mode the screen title is already the topic.
@@ -100,6 +114,17 @@ struct StudyView: View {
             }
         }
         .background(Color(.systemGroupedBackground))
+        .overlay {
+            if showCelebration {
+                DailyCelebrationView(wordCount: counts.total,
+                                     minutesToday: sessionTimer?.log.minutes(on: .now) ?? 0,
+                                     sessionRight: sessionRight,
+                                     onContinue: { withAnimation(.easeOut(duration: 0.25)) { showCelebration = false } },
+                                     onFinish: { showCelebration = false; dismiss() })
+                    .transition(.opacity)
+            }
+        }
+        .navigationBarBackButtonHidden(showCelebration)
         .navigationTitle(mode.title)
         .navigationBarTitleDisplayMode(.inline)
         // Frees the space of the tab bar while studying; the back button returns to the tabs.
@@ -112,7 +137,14 @@ struct StudyView: View {
                 let keys = DailyTraining.keys(words: allWords, log: log)
                 if !keys.isEmpty { dailyKeys = Set(keys) }
             }
+            ambiguousLemmas = Word.ambiguousLemmas(in: allWords)
+            refreshWords()
             if current == nil { next() }
+        }
+        // The list changed under us (import or cloud restore finished): rebuild the caches.
+        .onChange(of: allWords.count) {
+            ambiguousLemmas = Word.ambiguousLemmas(in: allWords)
+            refreshWords()
         }
         .onDisappear { sessionTimer?.endPractice() }
         .sensoryFeedback(.selection, trigger: chosenArticle)
@@ -158,9 +190,7 @@ struct StudyView: View {
     }
 
     private var sessionBar: some View {
-        let mastered = words.filter(\.isMastered).count
-        let learning = words.filter { $0.status == .lernend }.count
-        return VStack(spacing: 6) {
+        VStack(spacing: 6) {
             HStack(spacing: 10) {
                 HStack(spacing: 4) {
                     Image(systemName: "checkmark.circle.fill")
@@ -182,19 +212,19 @@ struct StudyView: View {
 
                 Spacer()
 
-                if isDailyMode, DailyTraining.isComplete(words) {
+                if isDailyMode, counts.allMastered {
                     Image(systemName: "star.fill")
                         .foregroundStyle(.yellow)
                         .accessibilityLabel("Tagestraining geschafft")
                 }
 
-                Text("\(mastered)/\(words.count) gemeistert")
+                Text("\(counts.mastered)/\(counts.total) gemeistert")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
             .font(.subheadline.weight(.semibold))
 
-            SegmentedProgressBar(mastered: mastered, learning: learning, total: words.count, height: 5)
+            SegmentedProgressBar(mastered: counts.mastered, learning: counts.learning, total: counts.total, height: 5)
         }
     }
 
@@ -279,13 +309,11 @@ struct StudyView: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Genus.die.fill))
 
-                TextField("Plural eingeben", text: $pluralInput)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .focused($pluralFocused)
-                    .submitLabel(.done)
-                    .onSubmit { if chosenArticle != nil, !checked { check(word) } }
-                    .disabled(checked)
+                GermanTextField(placeholder: "Plural eingeben",
+                                text: $pluralInput,
+                                isFocused: $pluralFocused,
+                                isEnabled: !checked,
+                                onSubmit: { if chosenArticle != nil, !checked { check(word) } })
 
                 if checked {
                     Image(systemName: pluralRight ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -456,8 +484,19 @@ struct StudyView: View {
         if countsAsCorrect { sessionRight += 1 } else { sessionWrong += 1 }
         syncService?.scheduleDebouncedSync()
         sessionTimer?.flush()
-        if isDailyMode, DailyTraining.isComplete(words) {
-            sessionTimer?.log.markTrainingDone(on: .now)
+        sessionTimer?.log.recordMastered(total: allWords.filter(\.isMastered).count, on: .now)
+        refreshWords()
+        if isDailyMode, counts.allMastered, sessionTimer?.log.markTrainingDone(on: .now) == true {
+            celebrate()
+        }
+    }
+
+    /// Waits a moment so the last answer's result ("Richtig!") can be seen, then celebrates.
+    private func celebrate() {
+        pluralFocused = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            withAnimation(.easeOut(duration: 0.3)) { showCelebration = true }
         }
     }
 
