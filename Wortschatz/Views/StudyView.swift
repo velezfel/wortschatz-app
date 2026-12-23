@@ -17,7 +17,7 @@ struct StudyView: View {
     @State private var pluralInput = ""
     @State private var showPluralHint = false
     @State private var nounResult: NounCheck?
-    @State private var pluralFocused = false
+    @FocusState private var pluralFocused: Bool
 
     // Verb hint and conjugation sheet
     @State private var showPrepositionHint = false
@@ -309,11 +309,13 @@ struct StudyView: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Genus.die.fill))
 
-                GermanTextField(placeholder: "Plural eingeben",
-                                text: $pluralInput,
-                                isFocused: $pluralFocused,
-                                isEnabled: !checked,
-                                onSubmit: { if chosenArticle != nil, !checked { check(word) } })
+                TextField("Plural eingeben", text: $pluralInput)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($pluralFocused)
+                    .submitLabel(.done)
+                    .onSubmit { if chosenArticle != nil, !checked { check(word) } }
+                    .disabled(checked)
 
                 if checked {
                     Image(systemName: pluralRight ? "checkmark.circle.fill" : "xmark.circle.fill")
