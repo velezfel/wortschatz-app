@@ -52,7 +52,7 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Study modes
 - **Alles gemischt:** all words.
-- **Tagestraining (daily training):** new words (random) + every mastered word that is due for review, chosen once per day. In Einstellungen you set
+- **Tagestraining (daily training):** new words (up to half of them started on an earlier day, longest unseen first; the rest random) + every mastered word that is due for review, chosen once per day. In Einstellungen you set
   how many new words (50 by default), after how many days a mastered word is due again (1 by default: at most one whole day without review;
   0 = every day; more mastered words usually call for a higher number, otherwise the daily list grows long) and which levels (A1, A2, B1; one or several) the
   words come from. Due words are not capped. Changing the settings later the same day rebuilds the list but keeps today's
@@ -150,7 +150,7 @@ open Wortschatz.xcodeproj
 2. To run on a device, choose your own team under *Signing & Capabilities* (and change the bundle identifier if needed).
 3. Press **Run** (⌘R). The word list is imported on first launch.
 
-Run the tests with **⌘U**: 98 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
+Run the tests with **⌘U**: 99 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
 selection, answer checking, mastery rules, daily training, the session timer, syllables, conjugation parsing, and
 the whole sync logic.
 

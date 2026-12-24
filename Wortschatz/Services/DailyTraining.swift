@@ -1,6 +1,7 @@
 import Foundation
 
-/// Tagestraining: N words not mastered yet (chosen at random) + every mastered word that is due
+/// Tagestraining: N words not mastered yet (up to half of them already started, the ones not seen for
+/// longest first; the rest chosen at random) + every mastered word that is due
 /// for review, limited to the chosen levels (all set in Einstellungen; default 50 new, review after
 /// 1 day, A1/A2/B1). Chosen once per day: the choice is saved, so the same words come back
 /// whenever the mode is opened that day.
@@ -127,7 +128,13 @@ enum DailyTraining {
             .filter { $0.isMastered && isDue(lastSeen: $0.lastSeen, afterDays: config.reviewAfterDays,
                                              today: date, calendar: log.calendar) }
             .sorted { ($0.lastSeen ?? .distantPast) < ($1.lastSeen ?? .distantPast) }
+        // Words begun on an earlier day but never mastered: without a reserved place, the random draw
+        // over the whole list would hardly ever bring them back.
+        let started = pool
+            .filter { $0.status == .lernend }
+            .sorted { ($0.lastSeen ?? .distantPast) < ($1.lastSeen ?? .distantPast) }
         let picked = select(learning: pool.filter { !$0.isMastered }.map(\.key),
+                            started: started.map(\.key),
                             due: due.map(\.key),
                             learningCount: config.learningCount,
                             keepingNew: keepingNew,
@@ -144,16 +151,20 @@ enum DailyTraining {
     }
 
     /// Up to `learningCount` new words, plus ALL the due mastered words (no cap).
-    /// `keepingNew` (today's earlier new words) are taken first, the rest is drawn at random from
-    /// `learning`; `keepingDue` (today's earlier reviews) stay even if no longer due. No duplicates.
-    static func select<R: RandomNumberGenerator>(learning: [String], due: [String],
+    /// `keepingNew` (today's earlier new words) are taken first; up to half of the free places go to
+    /// `started` (in the given order) and the rest is drawn at random from `learning`; `keepingDue` (today's earlier reviews) stay even if no longer due. No duplicates.
+    static func select<R: RandomNumberGenerator>(learning: [String], started: [String] = [], due: [String],
                                                  learningCount: Int = defaultCount,
                                                  keepingNew: [String] = [],
                                                  keepingDue: [String] = [],
                                                  using rng: inout R) -> Picked {
         var newKeys = Array(keepingNew.prefix(learningCount))
         var taken = Set(newKeys)
-        let missing = max(learningCount - newKeys.count, 0)
+        let free = max(learningCount - newKeys.count, 0)
+        let resumed = started.filter { !taken.contains($0) }.prefix(free / 2)
+        newKeys += resumed
+        taken.formUnion(resumed)
+        let missing = free - resumed.count
         let drawn = learning.filter { !taken.contains($0) }.shuffled(using: &rng).prefix(missing)
         newKeys += drawn
         taken.formUnion(drawn)

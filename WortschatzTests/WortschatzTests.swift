@@ -536,6 +536,21 @@ final class PluralHintAndDailyTrainingTests {
         #expect(picked.dueKeys == ["m0|die", "m1|die"])
     }
 
+    @Test func halfOfTheNewWordsResumeStartedOnes() {
+        var rng = SplitMix64(state: 7)
+        let started = (0..<30).map { "s\($0)|der" }
+        let learning = started + (0..<500).map { "l\($0)|der" }
+        let picked = DailyTraining.select(learning: learning, started: started, due: [], learningCount: 20, using: &rng)
+        #expect(picked.newKeys.count == 20)
+        #expect(Set(picked.newKeys).count == 20)
+        // The first ones of the list (not seen for longest) are always in.
+        #expect(Array(picked.newKeys.prefix(10)) == Array(started.prefix(10)))
+        // With few started words the rest is filled from the others.
+        let few = DailyTraining.select(learning: learning, started: ["s0|der"], due: [], learningCount: 20, using: &rng)
+        #expect(few.newKeys.count == 20)
+        #expect(few.newKeys.first == "s0|der")
+    }
+
     @Test func changingTheSettingsLaterKeepsTodaysWords() throws {
         let log = PracticeLog(defaults: defaults)
         let words = (0..<50).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
