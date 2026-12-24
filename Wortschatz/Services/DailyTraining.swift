@@ -7,8 +7,8 @@ import Foundation
 /// A mastered word is due when more than `reviewAfterDays` calendar days have passed since it was
 /// last practised (0 = every day, 1 = at most one whole day without review, ...); words never
 /// practised since mastering (no `lastSeen`) are always due. There is no cap on due words.
-/// Achieved when every word of the day's selection is mastered (the new ones mastered,
-/// the already mastered ones kept); that day gets a yellow star in the calendar.
+/// Achieved when every word of the day's selection is mastered and none of them is still due, so each
+/// due word must have been reviewed (one failed in its review has to be mastered again); that day gets a yellow star in the calendar.
 enum DailyTraining {
     static let defaultCount = 50
     static let defaultReviewAfterDays = 1
@@ -164,8 +164,14 @@ enum DailyTraining {
         return Picked(newKeys: newKeys, dueKeys: dueKeys)
     }
 
-    /// True when every selected word still in the list is mastered.
-    static func isComplete(_ words: [Word]) -> Bool {
+    /// Mastered words of the selection that still have to be reviewed today.
+    static func dueCount(_ words: [Word], afterDays: Int, today: Date = .now, calendar: Calendar = .current) -> Int {
+        words.filter { $0.isMastered && isDue(lastSeen: $0.lastSeen, afterDays: afterDays, today: today, calendar: calendar) }.count
+    }
+
+    /// True when every selected word still in the list is mastered and none is due any more.
+    static func isComplete(_ words: [Word], afterDays: Int, today: Date = .now, calendar: Calendar = .current) -> Bool {
         !words.isEmpty && words.allSatisfy(\.isMastered)
+            && dueCount(words, afterDays: afterDays, today: today, calendar: calendar) == 0
     }
 }

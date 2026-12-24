@@ -240,6 +240,25 @@ struct WordProgressTests {
         #expect(word.wrongCount == 1)
     }
 
+    @Test func correctAnswersAfterMasteryTakeBackErrors() {
+        let word = Word(record: WordRecord(lemma: "Haus", article: "das"), sortIndex: 0)
+        // Errors stop at the limit.
+        for _ in 0..<8 { word.record(correct: false) }
+        #expect(word.wrongCount == Word.maxWrongCount)
+        // Reaching mastery doesn't take back errors yet.
+        for _ in 0..<Word.masteryStreak { word.record(correct: true) }
+        #expect(word.isMastered)
+        #expect(word.wrongCount == 5)
+        word.record(correct: true)
+        #expect(word.wrongCount == 4)
+        for _ in 0..<10 { word.record(correct: true) }
+        #expect(word.wrongCount == 0)
+        // Higher counts saved before the limit existed go straight below it.
+        word.wrongCount = 11
+        word.record(correct: true)
+        #expect(word.wrongCount == 4)
+    }
+
     @Test func ambiguousLemmasAreDetectedCaseSensitively() {
         let words = [
             Word(record: WordRecord(lemma: "See", article: "der"), sortIndex: 0),
@@ -335,6 +354,32 @@ struct WordPickerTests {
     @Test func weightNeverBelowMinimum() {
         #expect(WordPicker.weight(wrongCount: 0, streak: 50) == WordPicker.minimumWeight)
         #expect(WordPicker.weight(wrongCount: 2, streak: 0) == 5)
+        // Errors above the limit don't add weight.
+        #expect(WordPicker.weight(wrongCount: 11, streak: 0) == WordPicker.weight(wrongCount: 5, streak: 0))
+    }
+
+    @Test func dailySharesPutDueWordsFirst() {
+        var items = (0..<20).map { Item(id: $0, stats: PickStats(wrongCount: 0, streak: 0, isMastered: false)) }
+        items += (100..<120).map { Item(id: $0, stats: PickStats(wrongCount: 0, streak: 6, isMastered: true, isDue: true)) }
+        items += (200..<220).map { Item(id: $0, stats: PickStats(wrongCount: 0, streak: 6, isMastered: true)) }
+        var rng = SplitMix64(state: 3)
+        var due = 0
+        for _ in 0..<5_000 {
+            let id = WordPicker.pick(from: items, stats: \.stats, shares: .daily, using: &rng)!.id
+            // While something is due, mastered words that are not due wait.
+            #expect(id < 200)
+            if id >= 100 { due += 1 }
+        }
+        let share = Double(due) / 5_000
+        #expect(share > 0.62 && share < 0.71)
+    }
+
+    @Test func masteredWordsWithErrorsComeUpMore() {
+        let result = counts([
+            Item(id: 1, stats: PickStats(wrongCount: 0, streak: 6, isMastered: true)),
+            Item(id: 2, stats: PickStats(wrongCount: 3, streak: 6, isMastered: true)),
+        ])
+        #expect(result[2, default: 0] > result[1, default: 0] * 5)
     }
 
     @Test func avoidsImmediateRepeat() {
@@ -611,12 +656,17 @@ final class PluralHintAndDailyTrainingTests {
         #expect(stored.keys == other)
     }
 
-    @Test func trainingIsCompleteWhenAllAreMastered() {
+    @Test func trainingIsCompleteWhenAllAreMasteredAndNoneIsDue() {
         let words = (0..<3).map { Word(record: WordRecord(lemma: "W\($0)", article: "der"), sortIndex: $0) }
-        #expect(!DailyTraining.isComplete(words))
+        #expect(!DailyTraining.isComplete(words, afterDays: 1))
+        // Mastered but not reviewed yet: still due, so not complete.
         for word in words { word.status = .gemeistert }
-        #expect(DailyTraining.isComplete(words))
-        #expect(!DailyTraining.isComplete([]))
+        #expect(DailyTraining.dueCount(words, afterDays: 1) == 3)
+        #expect(!DailyTraining.isComplete(words, afterDays: 1))
+        for word in words { word.lastSeen = .now }
+        #expect(DailyTraining.dueCount(words, afterDays: 1) == 0)
+        #expect(DailyTraining.isComplete(words, afterDays: 1))
+        #expect(!DailyTraining.isComplete([], afterDays: 1))
     }
 
     @Test func calendarMarksTheStarPerDay() throws {

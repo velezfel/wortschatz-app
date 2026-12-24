@@ -31,6 +31,14 @@ struct StudyView: View {
     @State private var dailyKeys: Set<String>?
     /// Tagestraining only: shows the celebration the moment the day's training is completed.
     @State private var showCelebration = false
+    /// Tagestraining only: the day the selection belongs to (also after midnight) and its review setting.
+    @State private var dailyDate = Date.now
+    @State private var reviewAfterDays = DailyTraining.defaultReviewAfterDays
+    /// Tagestraining only: mastered words still to be reviewed, and whether the day is completed.
+    @State private var dueCount = 0
+    @State private var dailyComplete = false
+    /// Keys of the last cards shown, so they are not repeated right away.
+    @State private var recentKeys: [String] = []
 
     @Environment(\.dismiss) private var dismiss
 
@@ -59,6 +67,10 @@ struct StudyView: View {
             words = allWords.filter(mode.includes)
         }
         counts = ProgressCounts(words)
+        if isDailyMode {
+            dueCount = DailyTraining.dueCount(words, afterDays: reviewAfterDays, today: dailyDate)
+            dailyComplete = DailyTraining.isComplete(words, afterDays: reviewAfterDays, today: dailyDate)
+        }
     }
 
     /// In topic mode the screen title is already the topic.
@@ -134,7 +146,9 @@ struct StudyView: View {
             sessionTimer?.beginPractice()
             if isDailyMode, dailyKeys == nil {
                 let log = sessionTimer?.log ?? PracticeLog()
-                let keys = DailyTraining.keys(words: allWords, log: log)
+                dailyDate = .now
+                reviewAfterDays = DailyTraining.config().reviewAfterDays
+                let keys = DailyTraining.keys(for: dailyDate, words: allWords, log: log)
                 if !keys.isEmpty { dailyKeys = Set(keys) }
             }
             ambiguousLemmas = Word.ambiguousLemmas(in: allWords)
@@ -212,13 +226,17 @@ struct StudyView: View {
 
                 Spacer()
 
-                if isDailyMode, counts.allMastered {
+                if isDailyMode, dailyComplete {
                     Image(systemName: "star.fill")
                         .foregroundStyle(.yellow)
                         .accessibilityLabel("Tagestraining geschafft")
                 }
 
-                Text("\(counts.mastered)/\(counts.total) gemeistert")
+                Text(isDailyMode && dueCount > 0
+                     ? "\(counts.mastered)/\(counts.total) gemeistert · \(dueCount) fällig"
+                     : "\(counts.mastered)/\(counts.total) gemeistert")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -488,7 +506,7 @@ struct StudyView: View {
         sessionTimer?.flush()
         sessionTimer?.log.recordMastered(total: allWords.filter(\.isMastered).count, on: .now)
         refreshWords()
-        if isDailyMode, counts.allMastered, sessionTimer?.log.markTrainingDone(on: .now) == true {
+        if isDailyMode, dailyComplete, sessionTimer?.log.markTrainingDone(on: .now) == true {
             celebrate()
         }
     }
@@ -502,13 +520,26 @@ struct StudyView: View {
         }
     }
 
+    private func pickStats(for word: Word) -> PickStats {
+        var stats = word.pickStats
+        if isDailyMode, stats.isMastered {
+            stats.isDue = DailyTraining.isDue(lastSeen: word.lastSeen, afterDays: reviewAfterDays, today: dailyDate)
+        }
+        return stats
+    }
+
     private func next() {
         var rng = SystemRandomNumberGenerator()
-        let previous = current?.key
+        // Leave at least one word to choose from in very small lists.
+        let recent = Set(recentKeys.suffix(min(WordPicker.recentWindow, max(words.count - 1, 0))))
         let picked = WordPicker.pick(from: words,
-                                     stats: \.pickStats,
-                                     avoiding: { $0.key == previous },
+                                     stats: pickStats(for:),
+                                     avoiding: { recent.contains($0.key) },
+                                     shares: isDailyMode ? .daily : .standard,
                                      using: &rng)
+        if let picked {
+            recentKeys = Array((recentKeys + [picked.key]).suffix(WordPicker.recentWindow))
+        }
         withAnimation(.snappy) {
             revealed = false
             chosenArticle = nil

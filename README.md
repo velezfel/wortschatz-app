@@ -56,7 +56,9 @@ The interface is entirely in German, so you practise the language while using th
   how many new words (50 by default), after how many days a mastered word is due again (1 by default: at most one whole day without review;
   0 = every day; more mastered words usually call for a higher number, otherwise the daily list grows long) and which levels (A1, A2, B1; one or several) the
   words come from. Due words are not capped. Changing the settings later the same day rebuilds the list but keeps today's
-  words (within the chosen levels), so new words being learned are not re-drawn and words reviewed today still count. Completing it
+  words (within the chosen levels), so new words being learned are not re-drawn and words reviewed today still count.
+  While mastered words are due, about 2 of 3 cards are due words; afterwards about 30 % are mastered ones. It is complete
+  when all its words are mastered and none is due any more (a word failed in its review has to be mastered again). Completing it
   earns a yellow star in the calendar and, the first time that day, a short celebration (star, confetti in the
   der/die/das colours and a summary; a simple fade with "Reduce Motion").
 - **Nach Niveau:** A1, A2 or B1.
@@ -66,9 +68,10 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Smart repetition
 - A word is **mastered** after 5 correct answers in a row; any mistake sends it back to *learning*.
+- **Mistakes** count up to 5 per word. Once a word is mastered, each further correct answer takes one back.
 - **Weighted selection:** words with more mistakes come up more often (weight `1 + 2·mistakes − min(streak, 5)`, never
-  below a fixed minimum), while mastered words still make up about 12 % of a session so they are never forgotten.
-- The same card is never shown twice in a row.
+  below the weight of a new word), while mastered words still make up about 12 % of a session (more in the Tagestraining) so they are never forgotten.
+- A card is not repeated until at least 3 others have been shown (in very small lists, as many as possible).
 
 ### Progress
 - **Statistik:** overall and per-level progress, plus a list of the hardest words.
@@ -147,7 +150,7 @@ open Wortschatz.xcodeproj
 2. To run on a device, choose your own team under *Signing & Capabilities* (and change the bundle identifier if needed).
 3. Press **Run** (⌘R). The word list is imported on first launch.
 
-Run the tests with **⌘U**: 93 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
+Run the tests with **⌘U**: 98 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
 selection, answer checking, mastery rules, daily training, the session timer, syllables, conjugation parsing, and
 the whole sync logic.
 

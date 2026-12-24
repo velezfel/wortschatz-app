@@ -28,6 +28,8 @@ enum PluralKind {
 final class Word {
     /// Number of correct answers in a row needed to count a word as mastered.
     static let masteryStreak = 5
+    /// Upper limit of `wrongCount`.
+    static let maxWrongCount = 5
     /// From this many correct answers in a row (the 4th and 5th try before mastery) no plural hint.
     static let pluralHintStreakLimit = 3
 
@@ -150,6 +152,8 @@ final class Word {
         if countsAsCorrect {
             correctCount += 1
             streak += 1
+            // Already mastered before this answer: each further correct one takes back an error.
+            if isMastered { wrongCount = max(0, min(wrongCount, Word.maxWrongCount) - 1) }
             if streak >= Word.masteryStreak {
                 if status != .gemeistert { masteredAt = date }
                 status = .gemeistert
@@ -157,7 +161,7 @@ final class Word {
                 status = .lernend
             }
         } else {
-            wrongCount += 1
+            wrongCount = min(wrongCount + 1, Word.maxWrongCount)
             streak = 0
             status = .lernend
             masteredAt = nil
