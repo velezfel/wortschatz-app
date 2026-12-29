@@ -177,8 +177,9 @@ struct StudyView: View {
             if nounResult != nil {
                 primaryButton("Weiter", symbol: "arrow.right", color: .accentColor) { next() }
             } else {
-                primaryButton("Prüfen", symbol: "checkmark.circle", color: .accentColor) { check(word) }
-                    .disabled(chosenArticle == nil)
+                // Sits right above the keyboard: has to be held so a stray tap doesn't submit.
+                HoldToConfirmButton(title: "Prüfen", symbol: "checkmark.circle", color: .accentColor,
+                                    enabled: chosenArticle != nil) { check(word) }
             }
         } else if revealed {
             VStack(spacing: 8) {
@@ -552,3 +553,60 @@ struct StudyView: View {
         }
     }
 }
+/// A prominent button that only fires after being held for `duration` seconds.
+/// While held, a darker layer sweeps across it from left to right; releasing early resets it.
+private struct HoldToConfirmButton: View {
+    static let defaultDuration: Double = 2
+
+    let title: String
+    let symbol: String
+    let color: Color
+    var enabled = true
+    var duration = Self.defaultDuration
+    let action: () -> Void
+
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        // Drawn as a regular prominent button, but the touch is handled by the long press below
+        // (a Button would swallow it and fire on a plain tap).
+        Button {} label: {
+            Label(title, systemImage: symbol)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, minHeight: 34)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(color)
+        .controlSize(.large)
+        .disabled(!enabled)
+        .allowsHitTesting(false)
+        .overlay {
+            Rectangle()
+                .fill(.black.opacity(0.3))
+                .scaleEffect(x: progress, y: 1, anchor: .leading)
+                .clipShape(Capsule())
+                .allowsHitTesting(false)
+        }
+        .contentShape(Capsule())
+        .onLongPressGesture(minimumDuration: duration, maximumDistance: 30) {
+            guard enabled else { return }
+            progress = 0
+            action()
+        } onPressingChanged: { pressing in
+            guard enabled else { return }
+            if pressing {
+                withAnimation(.linear(duration: duration)) { progress = 1 }
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Zwei Sekunden gedrückt halten")
+        // VoiceOver: a double tap is enough, there is no stray-tap risk there.
+        .accessibilityAction { if enabled { action() } }
+    }
+}
+
