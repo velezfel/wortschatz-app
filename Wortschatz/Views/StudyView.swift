@@ -193,7 +193,7 @@ struct StudyView: View {
                         record(word, correct: false); next()
                     }
                     if !usedTranslationHint {
-                        primaryButton("Gewusst", symbol: "checkmark", color: .green) {
+                        HoldToConfirmButton(title: "Gewusst", symbol: "checkmark", color: .green) {
                             record(word, correct: true); next()
                         }
                     }
@@ -556,7 +556,7 @@ struct StudyView: View {
 /// A prominent button that only fires after being held for `duration` seconds.
 /// While held, a darker layer sweeps across it from left to right; releasing early resets it.
 private struct HoldToConfirmButton: View {
-    static let defaultDuration: Double = 2
+    static let defaultDuration: Double = 1.5
 
     let title: String
     let symbol: String
@@ -604,7 +604,7 @@ private struct HoldToConfirmButton: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Zwei Sekunden gedrückt halten")
+        .accessibilityHint("Gedrückt halten")
         // VoiceOver: a double tap is enough, there is no stray-tap risk there.
         .accessibilityAction { if enabled { action() } }
     }
