@@ -46,18 +46,20 @@ struct GenusRuleDetailView: View {
                 Text("Verlässlichkeit: \(rule.verlaesslichkeit)").font(.footnote).foregroundStyle(.secondary)
             }
             if !rule.beispiele.isEmpty {
-                Section("Beispiele") { ForEach(rule.beispiele, id: \.self) { Text($0) } }
+                Section(rule.isTopic ? "Wörter" : "Beispiele") { ForEach(rule.beispiele, id: \.self) { Text($0) } }
             }
             Section {
                 if rule.ausnahmen.isEmpty {
-                    Text("Keine Ausnahmen im Wortschatz.").foregroundStyle(.secondary)
+                    Text(rule.isTopic ? "Keine Ausnahmen in der Liste." : "Keine Ausnahmen im Wortschatz.").foregroundStyle(.secondary)
                 } else {
                     ForEach(rule.ausnahmen, id: \.self) { Text($0) }
                 }
             } header: {
                 Text("Ausnahmen")
             } footer: {
-                Text("\(rule.nAusnahmen) von \(rule.nWorter) Wörtern im Wortschatz")
+                if !rule.isTopic {
+                    Text("\(rule.nAusnahmen) von \(rule.nWorter) Wörtern im Wortschatz")
+                }
             }
             Section("Quellen") {
                 ForEach(rule.quellen, id: \.url) { source in

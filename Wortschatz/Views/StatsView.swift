@@ -8,7 +8,7 @@ struct StatsView: View {
 
     @State private var selectedWord: Word?
 
-    private var hardest: [Word] {
+    private static func hardest(in words: [Word]) -> [Word] {
         words.filter { $0.wrongCount > 0 }
             .sorted { $0.wrongCount > $1.wrongCount }
             .prefix(15)
@@ -16,16 +16,19 @@ struct StatsView: View {
     }
 
     var body: some View {
+        // Computed once per render: one pass for all counts, one for the hardest words.
+        let overview = ProgressOverview(words)
+        let hardest = Self.hardest(in: words)
         NavigationStack {
             List {
                 Section("Gesamt") {
-                    overviewCard
+                    overviewCard(overview.all)
                         .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                 }
 
                 Section("Nach Niveau") {
                     ForEach(StudyMode.levels, id: \.self) { level in
-                        levelRow(level: level, words: words.filter { $0.level == level })
+                        levelRow(level: level, counts: overview.level(level))
                     }
                 }
 
@@ -71,12 +74,12 @@ struct StatsView: View {
         let color: Color
     }
 
-    private var overviewCard: some View {
-        let mastered = words.filter(\.isMastered).count
-        let learning = words.filter { $0.status == .lernend }.count
-        let newCount = words.filter { $0.status == .neu }.count
-        let withErrors = words.filter { $0.wrongCount > 0 }.count
-        let total = max(words.count, 1)
+    private func overviewCard(_ counts: ProgressCounts) -> some View {
+        let mastered = counts.mastered
+        let learning = counts.learning
+        let newCount = counts.new
+        let withErrors = counts.withErrors
+        let total = max(counts.total, 1)
         let percent = Int((Double(mastered) / Double(total) * 100).rounded())
 
         let slices: [Slice] = [
@@ -106,7 +109,7 @@ struct StatsView: View {
                     VStack(spacing: 1) {
                         Text("\(percent)%")
                             .font(.title3.weight(.bold).monospacedDigit())
-                        Text("\(words.count)")
+                        Text("\(counts.total)")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -142,15 +145,15 @@ struct StatsView: View {
 
     // MARK: - Level Rows
 
-    private func levelRow(level: String, words: [Word]) -> some View {
-        let mastered = words.filter(\.isMastered).count
-        let learning = words.filter { $0.status == .lernend }.count
-        let errors = words.filter { $0.wrongCount > 0 }.count
+    private func levelRow(level: String, counts: ProgressCounts) -> some View {
+        let mastered = counts.mastered
+        let learning = counts.learning
+        let errors = counts.withErrors
 
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 LevelBadge(level: level)
-                Text("\(mastered) von \(words.count) gemeistert")
+                Text("\(mastered) von \(counts.total) gemeistert")
                 Spacer()
                 if errors > 0 {
                     Label("\(errors)", systemImage: "xmark.circle.fill")
@@ -160,7 +163,7 @@ struct StatsView: View {
             }
             .font(.subheadline)
 
-            SegmentedProgressBar(mastered: mastered, learning: learning, total: words.count, height: 7)
+            SegmentedProgressBar(mastered: mastered, learning: learning, total: counts.total, height: 7)
         }
         .padding(.vertical, 4)
     }

@@ -29,22 +29,48 @@ struct StudyView: View {
 
     /// Tagestraining only: the day's fixed selection, loaded on appear.
     @State private var dailyKeys: Set<String>?
+    /// Tagestraining only: shows the celebration the moment the day's training is completed.
+    @State private var showCelebration = false
+    /// Tagestraining only: the day the selection belongs to (also after midnight) and its review setting.
+    @State private var dailyDate = Date.now
+    @State private var reviewAfterDays = DailyTraining.defaultReviewAfterDays
+    /// Tagestraining only: mastered words still to be reviewed, and whether the day is completed.
+    @State private var dueCount = 0
+    @State private var dailyComplete = false
+    /// Keys of the last cards shown, so they are not repeated right away.
+    @State private var recentKeys: [String] = []
+
+    @Environment(\.dismiss) private var dismiss
 
     private var isDailyMode: Bool {
         if case .daily = mode { true } else { false }
     }
 
-    private var words: [Word] {
-        if isDailyMode {
-            guard let dailyKeys else { return [] }
-            return allWords.filter { dailyKeys.contains($0.key) }
-        }
-        return allWords.filter(mode.includes)
-    }
+    // Cached derived data: filtering ~3000 SwiftData objects in `body` made every
+    // keystroke and tap slow, so these are rebuilt only on appear and after each answer.
 
+    /// This mode's words.
+    @State private var words: [Word] = []
+    /// Progress of `words`, for the session bar.
+    @State private var counts = ProgressCounts()
     /// Lemmas shared by several entries (computed over the whole list, not just this mode's words).
-    private var ambiguousLemmas: Set<String> {
-        Word.ambiguousLemmas(in: allWords)
+    @State private var ambiguousLemmas: Set<String> = []
+
+    private func refreshWords() {
+        if isDailyMode {
+            if let dailyKeys {
+                words = allWords.filter { dailyKeys.contains($0.key) }
+            } else {
+                words = []
+            }
+        } else {
+            words = allWords.filter(mode.includes)
+        }
+        counts = ProgressCounts(words)
+        if isDailyMode {
+            dueCount = DailyTraining.dueCount(words, afterDays: reviewAfterDays, today: dailyDate)
+            dailyComplete = DailyTraining.isComplete(words, afterDays: reviewAfterDays, today: dailyDate)
+        }
     }
 
     /// In topic mode the screen title is already the topic.
@@ -100,6 +126,17 @@ struct StudyView: View {
             }
         }
         .background(Color(.systemGroupedBackground))
+        .overlay {
+            if showCelebration {
+                DailyCelebrationView(wordCount: counts.total,
+                                     minutesToday: sessionTimer?.log.minutes(on: .now) ?? 0,
+                                     sessionRight: sessionRight,
+                                     onContinue: { withAnimation(.easeOut(duration: 0.25)) { showCelebration = false } },
+                                     onFinish: { showCelebration = false; dismiss() })
+                    .transition(.opacity)
+            }
+        }
+        .navigationBarBackButtonHidden(showCelebration)
         .navigationTitle(mode.title)
         .navigationBarTitleDisplayMode(.inline)
         // Frees the space of the tab bar while studying; the back button returns to the tabs.
@@ -109,10 +146,19 @@ struct StudyView: View {
             sessionTimer?.beginPractice()
             if isDailyMode, dailyKeys == nil {
                 let log = sessionTimer?.log ?? PracticeLog()
-                let keys = DailyTraining.keys(words: allWords, log: log)
+                dailyDate = .now
+                reviewAfterDays = DailyTraining.config().reviewAfterDays
+                let keys = DailyTraining.keys(for: dailyDate, words: allWords, log: log)
                 if !keys.isEmpty { dailyKeys = Set(keys) }
             }
+            ambiguousLemmas = Word.ambiguousLemmas(in: allWords)
+            refreshWords()
             if current == nil { next() }
+        }
+        // The list changed under us (import or cloud restore finished): rebuild the caches.
+        .onChange(of: allWords.count) {
+            ambiguousLemmas = Word.ambiguousLemmas(in: allWords)
+            refreshWords()
         }
         .onDisappear { sessionTimer?.endPractice() }
         .sensoryFeedback(.selection, trigger: chosenArticle)
@@ -131,8 +177,9 @@ struct StudyView: View {
             if nounResult != nil {
                 primaryButton("Weiter", symbol: "arrow.right", color: .accentColor) { next() }
             } else {
-                primaryButton("Prüfen", symbol: "checkmark.circle", color: .accentColor) { check(word) }
-                    .disabled(chosenArticle == nil)
+                // Sits right above the keyboard: has to be held so a stray tap doesn't submit.
+                HoldToConfirmButton(title: "Prüfen", symbol: "checkmark.circle", color: .accentColor,
+                                    enabled: chosenArticle != nil) { check(word) }
             }
         } else if revealed {
             VStack(spacing: 8) {
@@ -146,7 +193,7 @@ struct StudyView: View {
                         record(word, correct: false); next()
                     }
                     if !usedTranslationHint {
-                        primaryButton("Gewusst", symbol: "checkmark", color: .green) {
+                        HoldToConfirmButton(title: "Gewusst", symbol: "checkmark", color: .green) {
                             record(word, correct: true); next()
                         }
                     }
@@ -158,9 +205,7 @@ struct StudyView: View {
     }
 
     private var sessionBar: some View {
-        let mastered = words.filter(\.isMastered).count
-        let learning = words.filter { $0.status == .lernend }.count
-        return VStack(spacing: 6) {
+        VStack(spacing: 6) {
             HStack(spacing: 10) {
                 HStack(spacing: 4) {
                     Image(systemName: "checkmark.circle.fill")
@@ -182,19 +227,23 @@ struct StudyView: View {
 
                 Spacer()
 
-                if isDailyMode, DailyTraining.isComplete(words) {
+                if isDailyMode, dailyComplete {
                     Image(systemName: "star.fill")
                         .foregroundStyle(.yellow)
                         .accessibilityLabel("Tagestraining geschafft")
                 }
 
-                Text("\(mastered)/\(words.count) gemeistert")
+                Text(isDailyMode && dueCount > 0
+                     ? "\(counts.mastered)/\(counts.total) gemeistert · \(dueCount) fällig"
+                     : "\(counts.mastered)/\(counts.total) gemeistert")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
             .font(.subheadline.weight(.semibold))
 
-            SegmentedProgressBar(mastered: mastered, learning: learning, total: words.count, height: 5)
+            SegmentedProgressBar(mastered: counts.mastered, learning: counts.learning, total: counts.total, height: 5)
         }
     }
 
@@ -456,18 +505,42 @@ struct StudyView: View {
         if countsAsCorrect { sessionRight += 1 } else { sessionWrong += 1 }
         syncService?.scheduleDebouncedSync()
         sessionTimer?.flush()
-        if isDailyMode, DailyTraining.isComplete(words) {
-            sessionTimer?.log.markTrainingDone(on: .now)
+        sessionTimer?.log.recordMastered(total: allWords.filter(\.isMastered).count, on: .now)
+        refreshWords()
+        if isDailyMode, dailyComplete, sessionTimer?.log.markTrainingDone(on: .now) == true {
+            celebrate()
         }
+    }
+
+    /// Waits a moment so the last answer's result ("Richtig!") can be seen, then celebrates.
+    private func celebrate() {
+        pluralFocused = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            withAnimation(.easeOut(duration: 0.3)) { showCelebration = true }
+        }
+    }
+
+    private func pickStats(for word: Word) -> PickStats {
+        var stats = word.pickStats
+        if isDailyMode, stats.isMastered {
+            stats.isDue = DailyTraining.isDue(lastSeen: word.lastSeen, afterDays: reviewAfterDays, today: dailyDate)
+        }
+        return stats
     }
 
     private func next() {
         var rng = SystemRandomNumberGenerator()
-        let previous = current?.key
+        // Leave at least one word to choose from in very small lists.
+        let recent = Set(recentKeys.suffix(min(WordPicker.recentWindow, max(words.count - 1, 0))))
         let picked = WordPicker.pick(from: words,
-                                     stats: \.pickStats,
-                                     avoiding: { $0.key == previous },
+                                     stats: pickStats(for:),
+                                     avoiding: { recent.contains($0.key) },
+                                     shares: isDailyMode ? .daily : .standard,
                                      using: &rng)
+        if let picked {
+            recentKeys = Array((recentKeys + [picked.key]).suffix(WordPicker.recentWindow))
+        }
         withAnimation(.snappy) {
             revealed = false
             chosenArticle = nil
@@ -480,3 +553,60 @@ struct StudyView: View {
         }
     }
 }
+/// A prominent button that only fires after being held for `duration` seconds.
+/// While held, a darker layer sweeps across it from left to right; releasing early resets it.
+private struct HoldToConfirmButton: View {
+    static let defaultDuration: Double = 1
+
+    let title: String
+    let symbol: String
+    let color: Color
+    var enabled = true
+    var duration = Self.defaultDuration
+    let action: () -> Void
+
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        // Drawn as a regular prominent button, but the touch is handled by the long press below
+        // (a Button would swallow it and fire on a plain tap).
+        Button {} label: {
+            Label(title, systemImage: symbol)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, minHeight: 34)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(color)
+        .controlSize(.large)
+        .disabled(!enabled)
+        .allowsHitTesting(false)
+        .overlay {
+            Rectangle()
+                .fill(.black.opacity(0.3))
+                .scaleEffect(x: progress, y: 1, anchor: .leading)
+                .clipShape(Capsule())
+                .allowsHitTesting(false)
+        }
+        .contentShape(Capsule())
+        .onLongPressGesture(minimumDuration: duration, maximumDistance: 30) {
+            guard enabled else { return }
+            progress = 0
+            action()
+        } onPressingChanged: { pressing in
+            guard enabled else { return }
+            if pressing {
+                withAnimation(.linear(duration: duration)) { progress = 1 }
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Gedrückt halten")
+        // VoiceOver: a double tap is enough, there is no stray-tap risk there.
+        .accessibilityAction { if enabled { action() } }
+    }
+}
+

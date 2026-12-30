@@ -40,8 +40,9 @@ The interface is entirely in German, so you practise the language while using th
   Exception: words spelled exactly like another entry (e.g. *der See* "lago" / *die See* "mar") show their
   translation on the front for free, since the card would otherwise be ambiguous.
 - **Genus rules (Genus-Regeln):** after checking a noun, right or wrong, a card explains the rule that applies
-  to the word (e.g. *-ung → die*), or warns that it is an exception to the usual gender (e.g. *der Käse*). The 27 rules, with examples, are listed
-  in `genus_rules.json` and can be browsed in the app.
+  to the word (e.g. *-ung → die*), or warns that it is an exception to the usual gender (e.g. *der Käse*). The 42 rules (27 by word ending, 15 by topic such as
+  days, months, alcoholic drinks or metals) are listed in `genus_rules.json` and can be browsed in the app. Topic rules
+  match the exact lemma from their word list (e.g. *die Orange* → fruit, *das Orange* → colours) and take priority over endings.
 
 ### Visual design
 - Gender system: **der = blue ●**, **die = red ▲**, **das = green ■**. Colour plus shape, so it works without
@@ -51,10 +52,15 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Study modes
 - **Alles gemischt:** all words.
-- **Tagestraining (daily training):** new words + already mastered words, chosen once per day. In Einstellungen you set both
-  numbers (50 + 50 by default, no upper limit, never both 0) and which levels (A1, A2, B1; one or several) the words come from. Changing the
-  settings re-picks today's words. Completing it
-  earns a yellow star in the calendar.
+- **Tagestraining (daily training):** new words (up to half of them started on an earlier day, longest unseen first; the rest random) + every mastered word that is due for review, chosen once per day. In Einstellungen you set
+  how many new words (50 by default), after how many days a mastered word is due again (1 by default: at most one whole day without review;
+  0 = every day; more mastered words usually call for a higher number, otherwise the daily list grows long) and which levels (A1, A2, B1; one or several) the
+  words come from. Due words are not capped. Changing the settings later the same day rebuilds the list but keeps today's
+  words (within the chosen levels), so new words being learned are not re-drawn and words reviewed today still count.
+  While mastered words are due, about 2 of 3 cards are due words; afterwards about 30 % are mastered ones. It is complete
+  when all its words are mastered and none is due any more (a word failed in its review has to be mastered again). Completing it
+  earns a yellow star in the calendar and, the first time that day, a short celebration (star, confetti in the
+  der/die/das colours and a summary; a simple fade with "Reduce Motion").
 - **Nach Niveau:** A1, A2 or B1.
 - **Nach Thema:** 20 topics (food, travel, work, feelings, …).
 - **Nach Wortart:** nouns, verbs, adjectives, adverbs, prepositions, …
@@ -62,13 +68,15 @@ The interface is entirely in German, so you practise the language while using th
 
 ### Smart repetition
 - A word is **mastered** after 5 correct answers in a row; any mistake sends it back to *learning*.
+- **Mistakes** count up to 5 per word. Once a word is mastered, each further correct answer takes one back.
 - **Weighted selection:** words with more mistakes come up more often (weight `1 + 2·mistakes − min(streak, 5)`, never
-  below a fixed minimum), while mastered words still make up about 12 % of a session so they are never forgotten.
-- The same card is never shown twice in a row.
+  below the weight of a new word), while mastered words still make up about 12 % of a session (more in the Tagestraining) so they are never forgotten.
+- A card is not repeated until at least 3 others have been shown (in very small lists, as many as possible).
 
 ### Progress
 - **Statistik:** overall and per-level progress, plus a list of the hardest words.
-- **Kalender:** practice time per day against a daily goal (green = goal reached, red = missed, ★ = daily training done).
+- **Kalender:** practice time per day against a daily goal (green = goal reached, red = missed, ★ = daily training done), plus a line chart of the total mastered words per day for the month on screen
+  (the history starts the day the chart was added; days without study repeat the last value).
 - **Session timer:** counts only active study time (study screen open and app in the foreground).
 
 ### Data and privacy
@@ -142,7 +150,7 @@ open Wortschatz.xcodeproj
 2. To run on a device, choose your own team under *Signing & Capabilities* (and change the bundle identifier if needed).
 3. Press **Run** (⌘R). The word list is imported on first launch.
 
-Run the tests with **⌘U**: 79 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
+Run the tests with **⌘U**: 99 unit tests and a UI smoke test, written with Swift Testing, cover the CSV parser and importer, weighted
 selection, answer checking, mastery rules, daily training, the session timer, syllables, conjugation parsing, and
 the whole sync logic.
 
@@ -166,7 +174,7 @@ Wortschatz/                      iOS app (SwiftUI + SwiftData)
 └── Resources/
     ├── words_clean.csv          Full word list (3,019 entries)
     ├── words_sample.csv         41-word sample, used if the full list is missing
-    └── genus_rules.json         27 gender rules with explanations and examples
+    └── genus_rules.json         42 gender rules (endings and topics) with explanations and examples
 WortschatzTests/                 Unit tests (Swift Testing)
 WortschatzUITests/               UI tests (XCUIAutomation)
 cloudflare-worker/               Optional self-hosted backup backend (separate from the app)

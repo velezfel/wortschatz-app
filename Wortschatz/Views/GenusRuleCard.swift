@@ -15,7 +15,9 @@ struct GenusRuleCard: View {
                 Label("Ausnahme: \(word.article) \(word.lemma)", systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(wordGender.text)
-                Text("\(rule.titel): Die meisten Wörter sind „\(rule.genus)“. „\(word.lemma)“ gehört nicht dazu und ist „\(word.article)“.")
+                Text(rule.isTopic
+                     ? "\(rule.titel): Die meisten Wörter sind „\(rule.genus)“. „\(word.lemma)“ ist eine Ausnahme: „\(word.article)“."
+                     : "\(rule.titel): Die meisten Wörter sind „\(rule.genus)“. „\(word.lemma)“ gehört nicht dazu und ist „\(word.article)“.")
                     .font(.footnote)
                     .foregroundStyle(.primary)
                 Text("Regel: " + rule.erklaerung)

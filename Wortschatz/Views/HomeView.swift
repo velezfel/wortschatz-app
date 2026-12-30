@@ -11,12 +11,8 @@ struct HomeView: View {
     @Environment(\.sessionTimer) private var sessionTimer
     // Read only so the Tagestraining subtitle refreshes when the settings change.
     @AppStorage(DailyTraining.learningCountKey) private var dailyLearningCount = DailyTraining.defaultCount
-    @AppStorage(DailyTraining.masteredCountKey) private var dailyMasteredCount = DailyTraining.defaultCount
+    @AppStorage(DailyTraining.reviewAfterDaysKey) private var dailyReviewAfterDays = DailyTraining.defaultReviewAfterDays
     @AppStorage(DailyTraining.levelsKey) private var dailyLevels = ""
-
-    private var topics: [String] {
-        Array(Set(words.map(\.topic).filter { !$0.isEmpty })).sorted()
-    }
 
     private let topicColumns = [
         GridItem(.flexible(), spacing: 12),
@@ -24,10 +20,12 @@ struct HomeView: View {
     ]
 
     var body: some View {
+        // One pass over all words for every count on this screen (instead of a filter per card).
+        let overview = ProgressOverview(words)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    heroCard
+                    heroCard(overview.all)
 
                     dailyCard
 
@@ -35,11 +33,11 @@ struct HomeView: View {
 
                     genusRulesLink
 
-                    levelsSection
+                    levelsSection(overview)
 
-                    topicsSection
+                    topicsSection(overview)
 
-                    wortartSection
+                    wortartSection(overview)
                 }
                 .padding()
             }
@@ -53,19 +51,19 @@ struct HomeView: View {
 
     // MARK: - Hero
 
-    private var heroCard: some View {
-        let mastered = words.filter(\.isMastered).count
-        let learning = words.filter { $0.status == .lernend }.count
+    private func heroCard(_ counts: ProgressCounts) -> some View {
+        let mastered = counts.mastered
+        let learning = counts.learning
         return NavigationLink(value: StudyMode.mix) {
             VStack(spacing: 16) {
                 HStack(spacing: 16) {
-                    MasteryRing(mastered: mastered, learning: learning, total: words.count, size: 68, lineWidth: 7)
+                    MasteryRing(mastered: mastered, learning: learning, total: counts.total, size: 68, lineWidth: 7)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Alles gemischt")
                             .font(.title3.weight(.bold))
                             .foregroundStyle(.primary)
-                        Text("\(words.count) Wörter · \(mastered) gemeistert")
+                        Text("\(counts.total) Wörter · \(mastered) gemeistert")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -77,7 +75,7 @@ struct HomeView: View {
                         .foregroundStyle(Color.accentColor)
                 }
 
-                SegmentedProgressBar(mastered: mastered, learning: learning, total: words.count, height: 8)
+                SegmentedProgressBar(mastered: mastered, learning: learning, total: counts.total, height: 8)
             }
             .padding(18)
             .background(
@@ -94,14 +92,11 @@ struct HomeView: View {
 
     // MARK: - Tagestraining
 
-    /// e.g. "30 neue + 50 gemeisterte Wörter · A1, A2 – jeden Tag dieselben", from the settings.
+    /// e.g. "30 neue + fällige gemeisterte Wörter · A1, A2 – jeden Tag dieselben", from the settings.
     private var dailySubtitle: String {
-        _ = (dailyLearningCount, dailyMasteredCount, dailyLevels)
+        _ = (dailyLearningCount, dailyReviewAfterDays, dailyLevels)
         let config = DailyTraining.config()
-        let counts = [
-            config.learningCount > 0 ? "\(config.learningCount) neue" : nil,
-            config.masteredCount > 0 ? "\(config.masteredCount) gemeisterte" : nil,
-        ].compactMap { $0 }.joined(separator: " + ")
+        let counts = config.learningCount > 0 ? "\(config.learningCount) neue + fällige gemeisterte" : "fällige gemeisterte"
         let levels = config.levels.joined(separator: ", ")
         return "\(counts) Wörter · \(levels) – jeden Tag dieselben"
     }
@@ -195,22 +190,22 @@ struct HomeView: View {
 
     // MARK: - Levels
 
-    private var levelsSection: some View {
+    private func levelsSection(_ overview: ProgressOverview) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Nach Niveau")
                 .font(.headline)
 
             HStack(spacing: 10) {
                 ForEach(StudyMode.levels, id: \.self) { level in
-                    let group = words.filter { $0.level == level }
-                    let mastered = group.filter(\.isMastered).count
-                    let learning = group.filter { $0.status == .lernend }.count
+                    let group = overview.level(level)
+                    let mastered = group.mastered
+                    let learning = group.learning
 
                     NavigationLink(value: StudyMode.level(level)) {
                         VStack(spacing: 10) {
                             LevelBadge(level: level)
-                            MasteryRing(mastered: mastered, learning: learning, total: group.count, size: 50, lineWidth: 5)
-                            Text("\(group.count)")
+                            MasteryRing(mastered: mastered, learning: learning, total: group.total, size: 50, lineWidth: 5)
+                            Text("\(group.total)")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
@@ -222,7 +217,7 @@ struct HomeView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Niveau \(level), \(group.count) Wörter, \(mastered) gemeistert")
+                    .accessibilityLabel("Niveau \(level), \(group.total) Wörter, \(mastered) gemeistert")
                 }
             }
         }
@@ -230,8 +225,9 @@ struct HomeView: View {
 
     // MARK: - Topics
 
-    private var topicsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func topicsSection(_ overview: ProgressOverview) -> some View {
+        let topics = overview.topics
+        return VStack(alignment: .leading, spacing: 10) {
             Text("Nach Thema")
                 .font(.headline)
 
@@ -247,7 +243,7 @@ struct HomeView: View {
             } else {
                 LazyVGrid(columns: topicColumns, spacing: 12) {
                     ForEach(topics, id: \.self) { topic in
-                        topicCard(topic)
+                        topicCard(topic, counts: overview.topic(topic))
                     }
                 }
             }
@@ -258,8 +254,8 @@ struct HomeView: View {
 
     /// Part-of-speech filter; hidden until the word list has Wortart values.
     @ViewBuilder
-    private var wortartSection: some View {
-        let counts = Dictionary(grouping: words.filter { !$0.wortart.isEmpty }, by: \.wortart)
+    private func wortartSection(_ overview: ProgressOverview) -> some View {
+        let counts = overview.byWortart
         // Known classes first, in a fixed order; any unexpected value follows alphabetically.
         let known = StudyMode.wortarten.filter { counts[$0] != nil }
         let extra = counts.keys.filter { !StudyMode.wortarten.contains($0) }.sorted()
@@ -272,7 +268,7 @@ struct HomeView: View {
 
                 LazyVGrid(columns: topicColumns, spacing: 10) {
                     ForEach(arten, id: \.self) { art in
-                        let group = counts[art] ?? []
+                        let group = overview.wortart(art)
                         NavigationLink(value: StudyMode.wortart(art)) {
                             HStack {
                                 Text(art)
@@ -281,7 +277,7 @@ struct HomeView: View {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                 Spacer(minLength: 4)
-                                Text("\(group.count)")
+                                Text("\(group.total)")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.secondary)
                             }
@@ -293,17 +289,16 @@ struct HomeView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(art), \(group.count) Wörter")
+                        .accessibilityLabel("\(art), \(group.total) Wörter")
                     }
                 }
             }
         }
     }
 
-    private func topicCard(_ topic: String) -> some View {
-        let group = words.filter { $0.topic == topic }
-        let mastered = group.filter(\.isMastered).count
-        let learning = group.filter { $0.status == .lernend }.count
+    private func topicCard(_ topic: String, counts group: ProgressCounts) -> some View {
+        let mastered = group.mastered
+        let learning = group.learning
         let style = TopicStyle.style(for: topic)
 
         return NavigationLink(value: StudyMode.topic(topic)) {
@@ -317,7 +312,7 @@ struct HomeView: View {
 
                     Spacer()
 
-                    Text("\(group.count)")
+                    Text("\(group.total)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -331,7 +326,7 @@ struct HomeView: View {
 
                 Spacer(minLength: 0)
 
-                SegmentedProgressBar(mastered: mastered, learning: learning, total: group.count, height: 5)
+                SegmentedProgressBar(mastered: mastered, learning: learning, total: group.total, height: 5)
             }
             .padding(14)
             .frame(minHeight: 118)
