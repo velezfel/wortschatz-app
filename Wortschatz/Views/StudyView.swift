@@ -556,7 +556,7 @@ struct StudyView: View {
 /// A prominent button that only fires after being held for `duration` seconds.
 /// While held, a darker layer sweeps across it from left to right; releasing early resets it.
 private struct HoldToConfirmButton: View {
-    static let defaultDuration: Double = 1.5
+    static let defaultDuration: Double = 1
 
     let title: String
     let symbol: String
